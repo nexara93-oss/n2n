@@ -1,0 +1,27 @@
+{
+  "name": "N2N Chat",
+  "short_name": "N2N",
+  "description": "دردشة ويب سريعة وبسيطة تعمل على الكمبيوتر والهاتف.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#efeae2",
+  "theme_color": "#00a884",
+  "icons": [
+    {
+      "src": "/assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

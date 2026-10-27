@@ -1,0 +1,36 @@
+{
+  "name": "n2n-chat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "N2N Chat — تطبيق دردشة ويب سريع وبسيط بواجهة تشبه واتساب، مبني بـ HTML/CSS/JS و Node.js و MySQL.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "dev:mysql": "node scripts/dev-mysql.js",
+    "db:init": "node scripts/init-db.js",
+    "db:seed": "node scripts/seed.js",
+    "test": "node --test tests/*.test.js",
+    "smoke": "node scripts/smoke.js",
+    "check": "node scripts/check-syntax.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cookie": "^1.0.2",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^17.2.3",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "multer": "^2.0.2",
+    "mysql2": "^3.24.6",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "mysql-memory-server": "^1.18.0",
+    "supertest": "^7.1.4"
+  }
+}

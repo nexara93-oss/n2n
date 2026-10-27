@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#00a884">
+  <meta name="description" content="N2N Chat — دردشة ويب سريعة وبسيطة تعمل على الكمبيوتر والهاتف.">
+  <title>N2N Chat</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/icon.svg">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"></path></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"></path></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"></path></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></symbol>
+    <symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-9.33-5"></path><path d="M6 8c0 7-3 7-3 9h12"></path><path d="M10 21h4M3 3l18 18"></path></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></symbol>
+    <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"></path></symbol>
+    <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m21 11.5-8.5 8.5a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.5 5.5l-9 9a2 2 0 0 1-3-3l8.5-8.5"></path></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2.5-7.5L3 11Z"></path><path d="M10.5 13.5 21 3"></path></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"></path></symbol>
+    <symbol id="i-checks" viewBox="0 0 24 24"><path d="M18 6 7 17l-5-5"></path><path d="m22 10-7.5 7.5L13 16"></path></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3"></rect><path d="M5 10.5a7 7 0 0 0 14 0"></path><path d="M12 17.5V21"></path><path d="M8.5 21h7"></path></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7Z"></path></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"></path></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"></path></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M4 19h16"></path></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"></path><path d="M16 5a3 3 0 0 1 0 6M18 14c2.3.7 4 2.8 4 6"></path></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"></path></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"></circle><circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none"></circle></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9.5" r="1.5"></circle><path d="m21 15-5-5L5 20"></path></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="2"></rect><path d="m16 10 5-3v10l-5-3"></path></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"></path><path d="M14 3v6h6"></path></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H7l-4 2 1.5-4.5A8 8 0 1 1 21 12Z"></path></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"></path><circle cx="12" cy="13" r="4"></circle></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6Z"></path><path d="m9 12 2 2 4-4"></path></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 1.8"></path></symbol>
+  </svg>
+
+  <div id="boot" class="boot" aria-hidden="true">
+    <div class="boot-logo">N2N</div>
+    <div class="boot-bar"><span></span></div>
+  </div>
+
+  <section id="auth-screen" class="auth-screen" hidden>
+    <div class="auth-brand">
+      <div class="brand-topline">
+        <div class="brand-mark">N2N</div>
+        <span>دردشة ويب بلا تعقيد</span>
+      </div>
+      <div class="brand-copy">
+        <h1>رسائل سريعة.<br>على كل أجهزتك.</h1>
+        <p>واجهة مألوفة، فتح فوري، وتجربة خفيفة تعمل على الكمبيوتر والهاتف بدون تثبيت.</p>
+        <div class="brand-features">
+          <div><svg class="icon"><use href="#i-message"></use></svg><span>محادثات فردية ومجموعات</span></div>
+          <div><svg class="icon"><use href="#i-image"></use></svg><span>صور وملفات PDF</span></div>
+          <div><svg class="icon"><use href="#i-lock"></use></svg><span>جلسات آمنة وتشفير للبيانات المخزنة</span></div>
+        </div>
+      </div>
+      <div class="brand-footer">N2N Chat · HTML / CSS / JS · MySQL</div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-logo">N2N</div>
+        <h2 id="auth-title">مرحبًا بعودتك</h2>
+        <p id="auth-subtitle" class="muted">سجّل الدخول لمتابعة محادثاتك.</p>
+
+        <div class="auth-tabs" role="tablist" aria-label="دخول أو حساب جديد">
+          <button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true">تسجيل الدخول</button>
+          <button type="button" class="auth-tab" data-auth-tab="register" role="tab" aria-selected="false">حساب جديد</button>
+        </div>
+
+        <form id="auth-form" novalidate>
+          <label class="field">
+            <span>اسم المستخدم</span>
+            <input id="auth-username" name="username" autocomplete="username" inputmode="latin" placeholder="مثال: ahmad" maxlength="24" required>
+          </label>
+          <label class="field" id="display-name-field" hidden>
+            <span>الاسم الظاهر</span>
+            <input id="auth-display-name" name="displayName" autocomplete="name" placeholder="مثال: أحمد" maxlength="60">
+          </label>
+          <label class="field">
+            <span>كلمة المرور</span>
+            <input id="auth-password" name="password" type="password" autocomplete="current-password" placeholder="8 أحرف على الأقل" maxlength="128" required>
+          </label>
+          <p id="auth-error" class="form-error" role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block" id="auth-submit">دخول</button>
+        </form>
+
+        <div class="demo-box">
+          <span>تجربة سريعة</span>
+          <div class="demo-users">
+            <button type="button" class="demo-chip" data-demo="ahmad">أحمد</button>
+            <button type="button" class="demo-chip" data-demo="sara">سارة</button>
+            <button type="button" class="demo-chip" data-demo="omar">عمر</button>
+          </div>
+          <small>كلمة المرور للجميع: <b>12345678</b></small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="main-screen" class="main-screen" hidden>
+    <aside class="sidebar" aria-label="قائمة المحادثات">
+      <header class="sidebar-header">
+        <button type="button" class="me-button" id="me-button" aria-label="ملفي الشخصي">
+          <span class="avatar avatar-sm" id="me-avatar"></span>
+          <span class="me-copy">
+            <strong id="me-name">—</strong>
+            <small id="me-about">متاح</small>
+          </span>
+        </button>
+        <div class="sidebar-actions">
+          <button type="button" class="icon-btn" id="notifications-btn" title="تفعيل الإشعارات" aria-label="تفعيل الإشعارات">
+            <svg class="icon"><use href="#i-bell"></use></svg>
+          </button>
+          <button type="button" class="icon-btn" id="new-chat-btn" title="محادثة جديدة" aria-label="محادثة جديدة">
+            <svg class="icon"><use href="#i-plus"></use></svg>
+          </button>
+          <button type="button" class="icon-btn" id="theme-btn" title="المظهر" aria-label="تبديل المظهر">
+            <svg class="icon"><use href="#i-moon"></use></svg>
+          </button>
+          <button type="button" class="icon-btn" id="logout-btn" title="تسجيل الخروج" aria-label="تسجيل الخروج">
+            <svg class="icon"><use href="#i-logout"></use></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="search-box">
+        <svg class="icon"><use href="#i-search"></use></svg>
+        <input type="search" id="conversation-search" placeholder="ابحث في المحادثات" autocomplete="off">
+      </div>
+
+      <div class="conversation-list" id="conversation-list"></div>
+    </aside>
+
+    <main class="chat" id="chat" aria-label="المحادثة">
+      <div id="empty-state" class="empty-state">
+        <div class="empty-art">
+          <div class="empty-ring"></div>
+          <svg class="icon empty-icon"><use href="#i-message"></use></svg>
+        </div>
+        <h2>N2N Chat</h2>
+        <p>اختر محادثة من القائمة، أو ابدأ محادثة جديدة.</p>
+        <button type="button" class="btn btn-primary" id="empty-new-chat">
+          <svg class="icon"><use href="#i-plus"></use></svg>
+          محادثة جديدة
+        </button>
+        <div class="empty-note"><svg class="icon"><use href="#i-lock"></use></svg> رسائلك محفوظة في MySQL ومشفرة في التخزين.</div>
+      </div>
+
+      <div id="chat-view" class="chat-view" hidden>
+        <header class="chat-header">
+          <button type="button" class="icon-btn back-btn" id="back-btn" aria-label="رجوع">
+            <svg class="icon"><use href="#i-arrow-right"></use></svg>
+          </button>
+          <button type="button" class="chat-contact" id="chat-contact">
+            <span class="avatar avatar-sm" id="chat-avatar"></span>
+            <span class="chat-contact-copy">
+              <strong id="chat-title">—</strong>
+              <small id="chat-status">—</small>
+            </span>
+          </button>
+          <div class="chat-actions">
+            <button type="button" class="icon-btn" id="chat-notifications-btn" title="كتم المحادثة" aria-label="كتم المحادثة">
+              <svg class="icon"><use href="#i-bell"></use></svg>
+            </button>
+            <button type="button" class="icon-btn" id="chat-info-btn" title="معلومات المحادثة" aria-label="معلومات المحادثة">
+              <svg class="icon"><use href="#i-info"></use></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="messages-scroll" id="messages-scroll">
+          <button type="button" class="load-older" id="load-older" hidden>تحميل رسائل أقدم</button>
+          <div id="messages-list" class="messages-list"></div>
+          <div id="typing-indicator" class="typing-indicator" hidden>
+            <span class="typing-dots"><i></i><i></i><i></i></span>
+            <span id="typing-text">يكتب...</span>
+          </div>
+        </div>
+
+        <div id="emoji-picker" class="emoji-picker" hidden></div>
+
+        <div id="composer-notice" class="composer-notice" hidden></div>
+
+        <form id="composer" class="composer">
+          <button type="button" class="icon-btn composer-icon" id="emoji-btn" title="إيموجي" aria-label="إيموجي">
+            <svg class="icon"><use href="#i-smile"></use></svg>
+          </button>
+          <button type="button" class="icon-btn composer-icon" id="attach-btn" title="إرفاق أي ملف" aria-label="إرفاق أي ملف">
+            <svg class="icon"><use href="#i-paperclip"></use></svg>
+          </button>
+          <button type="button" class="icon-btn composer-icon voice-btn" id="voice-btn" title="تسجيل رسالة صوتية" aria-label="تسجيل رسالة صوتية">
+            <svg class="icon"><use href="#i-mic"></use></svg>
+          </button>
+          <input type="file" id="file-input" hidden>
+          <div class="composer-input-wrap">
+            <div id="attachment-preview" class="attachment-preview" hidden></div>
+            <textarea id="message-input" rows="1" placeholder="اكتب رسالة" maxlength="4000" aria-label="اكتب رسالة"></textarea>
+            <div id="recording-bar" class="recording-bar" hidden>
+              <span class="recording-dot" aria-hidden="true"></span>
+              <span class="recording-time" id="recording-time">0:00</span>
+              <span class="recording-hint">جارٍ التسجيل…</span>
+              <button type="button" class="recording-action recording-cancel" id="record-cancel" title="إلغاء التسجيل" aria-label="إلغاء التسجيل">
+                <svg class="icon"><use href="#i-close"></use></svg>
+              </button>
+              <button type="button" class="recording-action recording-stop" id="record-stop" title="إرسال التسجيل" aria-label="إرسال التسجيل">
+                <svg class="icon"><use href="#i-send"></use></svg>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="send-btn" id="send-btn" title="إرسال" aria-label="إرسال">
+            <svg class="icon"><use href="#i-send"></use></svg>
+          </button>
+        </form>
+      </div>
+    </main>
+  </section>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  <div id="context-menu" class="context-menu" hidden></div>
+
+  <div id="lightbox" class="lightbox" hidden>
+    <button type="button" class="lightbox-close icon-btn" id="lightbox-close" aria-label="إغلاق">
+      <svg class="icon"><use href="#i-close"></use></svg>
+    </button>
+    <img id="lightbox-image" alt="">
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
