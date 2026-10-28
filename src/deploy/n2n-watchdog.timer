@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the N2N Chat watchdog every 30 seconds
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=30s
+AccuracySec=5s
+Unit=n2n-watchdog.service
+
+[Install]
+WantedBy=timers.target
