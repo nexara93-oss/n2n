@@ -1,223 +1,227 @@
 # N2N Chat
 
-دردشة ويب سريعة وبسيطة بواجهة عربية (RTL) تشبه واتساب، تعمل على الكمبيوتر والهاتف من المتصفح. الواجهة مبنية بـ HTML وCSS وJavaScript، والخادم يعمل بـ Node.js وExpress وSocket.IO، مع تخزين كامل في MySQL.
+A fast, simple Arabic RTL web chat app with a WhatsApp-like interface that works on desktop and mobile browsers.
 
-> **ملاحظة أمنية مهمة:** الرسائل والملفات مشفّرة على الخادم عند التخزين باستخدام AES-256-GCM، لكن هذا **ليس تشفيرًا من الطرف إلى الطرف (E2EE)**. الخادم يملك مفتاح التشفير ويستطيع فك التشفير. لا يوجد حاليًا تبادل مفاتيح على الأجهزة ولا دعم لمفاتيح متعددة الأجهزة. راجع قسم [الأمان والخصوصية](#الأمان-والخصوصية).
+- **Frontend:** HTML, CSS, JavaScript
+- **Backend:** Node.js, Express, Socket.IO
+- **Database:** MySQL
 
-## المزايا
+> **Important security note:** Messages and files are encrypted at rest on the server using AES-256-GCM, but this is **not end-to-end encryption (E2EE)**. The server owns the encryption key and can decrypt content. There is currently no device key exchange and no multi-device key support. See [Security and Privacy](#security-and-privacy).
 
-- واجهة عربية كاملة من اليمين إلى اليسار، متجاوبة مع الكمبيوتر والهاتف.
-- محادثات فردية ومجموعات، مع إنشاء مجموعة وإدارة الأعضاء والأدوار.
-- رسائل نصية فورية عبر Socket.IO، مع مؤشرات «تم التسليم» و«تمت القراءة».
-- مؤشر «يكتب الآن»، وحالة الاتصال (متصل/آخر ظهور).
-- رفع الصور ومعاينتها، ورفع ملفات PDF وتنزيلها.
-- ردود فعل بالإيموجي، وحذف الرسائل، والردود السريعة عبر قائمة السياق.
-- بحث عن المستخدمين، وبدء محادثة جديدة، وتعديل الملف الشخصي.
-- وضع ليلي/نهاري، إشعارات المتصفح، وتصميم يعمل على شاشات الهاتف.
-- إعادة إرسال الرسائل التي فشلت، ومنع تكرار الرسائل عبر `client_id`.
-- تحديد حدود للطلبات (Rate limiting)، وCSP، ورفع آمن للملفات.
+## Features
 
-## التشغيل السريع
+- Fully Arabic RTL responsive UI for desktop and mobile.
+- Direct chats and groups, with group creation, member management, and roles.
+- Real-time text messages via Socket.IO with delivered and read indicators.
+- Typing indicator and connection status (online/last seen).
+- Image upload and preview, PDF upload and download.
+- Emoji reactions, message deletion, and quick replies via context menu.
+- User search, starting new chats, and profile editing.
+- Dark/light mode, browser notifications, and mobile-friendly design.
+- Retry failed messages and prevent duplicates using `client_id`.
+- Rate limiting, CSP, and secure file uploads.
 
-### المتطلبات
+## Quick Start
 
-- Node.js **20 أو أحدث** (تم التطوير والاختبار على Node.js 26).
-- MySQL **8.0 أو أحدث** (أو MariaDB متوافقة).
+### Requirements
+
+- Node.js **20 or newer** (developed and tested on Node.js 26).
+- MySQL **8.0 or newer** (or compatible MariaDB).
 - npm.
 
-### 1. تثبيت الحزم
+### 1. Install dependencies
 
 ```bash
 npm install
 ```
 
-### 2. إعداد متغيرات البيئة
+### 2. Configure environment variables
 
-انسخ `.env.example` إلى `.env` ثم عدّل القيم:
+Copy `.env.example` to `.env` and edit the values:
 
 ```bash
 copy .env.example .env
 ```
 
-على Linux/macOS:
+On Linux/macOS:
 
 ```bash
 cp .env.example .env
 ```
 
-أنشئ مفتاح تشفير عشوائيًا بطول 32 بايت:
+Generate a random 32-byte encryption key:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-ثم ضع الناتج في `MESSAGE_ENCRYPTION_KEY`، وأنشئ قيمة عشوائية طويلة في `SESSION_SECRET`.
+Put the output in `MESSAGE_ENCRYPTION_KEY`, and create a long random value for `SESSION_SECRET`.
 
-### 3. إنشاء قاعدة البيانات
+### 3. Create the database
 
-أنشئ قاعدة البيانات والمستخدم أولًا (أو استخدم مستخدمًا موجودًا):
+Create the database and user first (or use an existing user):
 
 ```sql
 CREATE DATABASE n2n_chat CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'n2n'@'localhost' IDENTIFIED BY 'كلمة-مرور-قوية';
+CREATE USER 'n2n'@'localhost' IDENTIFIED BY 'strong-password';
 GRANT ALL PRIVILEGES ON n2n_chat.* TO 'n2n'@'localhost';
 FLUSH PRIVILEGES;
 ```
 
-ثم:
+Then run:
 
 ```bash
 npm run db:init
 npm run db:seed
 ```
 
-- `db:init` ينشئ الجداول وينفّذ الترحيلات اللازمة.
-- `db:seed` ينشئ حسابات العرض ومحادثة فريق N2N، ولن يكرر البيانات إن كانت موجودة.
+- `db:init` creates tables and applies required migrations.
+- `db:seed` creates demo accounts and the N2N Team conversation; it will not duplicate existing data.
 
-### 4. تشغيل الخادم
+### 4. Start the server
 
 ```bash
 npm start
 ```
 
-ثم افتح:
+Then open:
 
 ```text
 http://localhost:3000
 ```
 
-### الوصول من الهاتف أو جهاز آخر على الشبكة
+### Access from a phone or another device on the network
 
-الخادم يستمع على كل واجهات الشبكة افتراضيًا (`HOST=0.0.0.0` أو `::`). `0.0.0.0` هو عنوان ربط (bind address) وليس عنوانًا يُفتح في المتصفح. افتح بدلًا منه عنوان IPv4 الفعلي للجهاز، مثل:
+The server listens on all network interfaces by default (`HOST=0.0.0.0` or `::`). `0.0.0.0` is a bind address, not a browser URL. Use the machine’s real IPv4 address instead, for example:
 
 ```text
 http://192.168.0.2:3000
 ```
 
-- اعرف عنوان الجهاز بالأمر `ipconfig` على Windows أو `ip addr` على Linux/macOS.
-- يجب أن يكون الهاتف والكمبيوتر على نفس شبكة Wi‑Fi/LAN.
-- على Windows، اسمح للمنفذ `3000` في جدار الحماية عند الحاجة:
+- Find the device address with `ipconfig` on Windows or `ip addr` on Linux/macOS.
+- The phone and computer must be on the same Wi-Fi/LAN.
+- On Windows, allow port `3000` in the firewall if needed:
 
 ```powershell
 New-NetFirewallRule -DisplayName "N2N Chat (TCP 3000)" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -Profile Any -RemoteAddress LocalSubnet
 ```
 
-> لا تستخدم `http://0.0.0.0:3000` من جهاز آخر؛ استخدم عنوان الشبكة الحقيقي. للوصول عبر الإنترنت استخدم نطاقًا حقيقيًا وHTTPS خلف Reverse Proxy موثوق.
+> Do not use `http://0.0.0.0:3000` from another device; use the real network address. For internet access, use a real domain and HTTPS behind a trusted reverse proxy.
 
-أو للتطوير مع إعادة التشغيل التلقائي:
+For development with auto-restart:
 
 ```bash
 npm run dev
 ```
 
-## قاعدة بيانات تطوير مؤقتة
+## Temporary Development Database
 
-إذا لم يكن MySQL مثبتًا على الجهاز، يمكن استخدام MySQL مؤقت تعتمد عليه مكتبة `mysql-memory-server`:
+If MySQL is not installed on the machine, you can use a temporary MySQL instance via `mysql-memory-server`:
 
 ```bash
 npm run dev:mysql
 ```
 
-- ينزّل ملف MySQL الثنائي مرة واحدة (قد يستغرق عدة دقائق في أول تشغيل).
-- يشغّل قاعدة بيانات مؤقتة، ينشئ المخطط والبيانات التجريبية، ثم يبدأ الخادم على المنفذ `3000`.
-- قاعدة البيانات المؤقتة تُحذف عند إيقاف العملية؛ هذه الطريقة للتطوير فقط وليست للإنتاج.
+- Downloads the MySQL binary once (may take several minutes on first run).
+- Starts a temporary database, creates the schema and seed data, then starts the server on port `3000`.
+- The temporary database is deleted when the process stops; this is for development only, not production.
 
-> يستخدم السكربت إصدار MySQL `8.4.13` بشكل مثبّت. إذا كنت على نظام لا يدعمه، غيّر `version` في `scripts/dev-mysql.js` إلى إصدار متاح لنظامك.
+> The script uses pinned MySQL version `8.4.13`. If your system does not support it, change `version` in `scripts/dev-mysql.js` to a version available for your system.
 
-## الحسابات التجريبية
+## Demo Accounts
 
-بعد `npm run db:seed`:
+After `npm run db:seed`:
 
-| اسم المستخدم | الاسم الظاهر | كلمة المرور |
+| Username | Display Name | Password |
 | --- | --- | --- |
 | `ahmad` | أحمد | `12345678` |
 | `sara` | سارة | `12345678` |
 | `omar` | عمر | `12345678` |
 
-توجد أيضًا مجموعة تجريبية باسم **فريق N2N** تضم الحسابات الثلاثة.
+There is also a demo group called **N2N Team** containing all three accounts.
 
-> غيّر كلمات المرور التجريبية أو احذف الحسابات قبل أي استخدام حقيقي.
+> Change demo passwords or delete demo accounts before any real use.
 
-## متغيرات البيئة
+## Environment Variables
 
-| المتغير | الوصف | الافتراضي |
+| Variable | Description | Default |
 | --- | --- | --- |
-| `NODE_ENV` | بيئة التشغيل (`development` أو `production`). | `development` |
-| `PORT` | منفذ HTTP. | `3000` |
-| `HOST` | عنوان ربط الخادم. `0.0.0.0` لكل واجهات IPv4، أو `127.0.0.1` للجهاز نفسه فقط. | `::` (كل الواجهات) |
-| `APP_ORIGIN` | أصل التطبيق الكامل، يستخدم لفحص الطلبات وSocket.IO. | `http://localhost:3000` |
-| `COOKIE_SECURE` | ضع `1` خلف HTTPS، أو `0` لـ HTTP على الشبكة المحلية. إن تُرك فارغًا يُشتق من `APP_ORIGIN`. | — |
-| `SESSION_SECRET` | سر توقيع/اشتقاق الجلسات. يجب أن يكون عشوائيًا وقويًا (32 حرفًا على الأقل في الإنتاج). | — |
-| `DB_HOST` | عنوان MySQL. | `127.0.0.1` |
-| `DB_PORT` | منفذ MySQL. | `3306` |
-| `DB_USER` | مستخدم قاعدة البيانات. | `n2n` |
-| `DB_PASSWORD` | كلمة مرور قاعدة البيانات. | — |
-| `DB_NAME` | اسم قاعدة البيانات. | `n2n_chat` |
-| `MESSAGE_ENCRYPTION_KEY` | مفتاح AES-256 بصيغة hex (64 حرفًا). | — |
-| `MAX_UPLOAD_BYTES` | أقصى حجم للملف المرفوع بالبايت. | `10485760` (10MB) |
-| `TRUST_PROXY` | اضبطه على `1` فقط خلف Reverse Proxy موثوق. | `0` |
+| `NODE_ENV` | Runtime environment (`development` or `production`). | `development` |
+| `PORT` | HTTP port. | `3000` |
+| `HOST` | Server bind address. `0.0.0.0` for all IPv4 interfaces, or `127.0.0.1` for localhost only. | `::` (all interfaces) |
+| `APP_ORIGIN` | Full app origin, used for request checks and Socket.IO. | `http://localhost:3000` |
+| `COOKIE_SECURE` | Set `1` behind HTTPS, or `0` for HTTP on LAN. If empty, derived from `APP_ORIGIN`. | — |
+| `SESSION_SECRET` | Session signing/derivation secret. Must be random and strong (at least 32 chars in production). | — |
+| `DB_HOST` | MySQL host. | `127.0.0.1` |
+| `DB_PORT` | MySQL port. | `3306` |
+| `DB_USER` | Database user. | `n2n` |
+| `DB_PASSWORD` | Database password. | — |
+| `DB_NAME` | Database name. | `n2n_chat` |
+| `MESSAGE_ENCRYPTION_KEY` | AES-256 key in hex (64 characters). | — |
+| `MAX_UPLOAD_BYTES` | Maximum uploaded file size in bytes. | `10485760` (10MB) |
+| `TRUST_PROXY` | Set to `1` only behind a trusted reverse proxy. | `0` |
 
-## بنية المشروع
+## Project Structure
 
 ```text
 .
 ├─ db/
-│  └─ schema.sql              # مخطط MySQL
+│  └─ schema.sql              # MySQL schema
 ├─ public/
-│  ├─ index.html              # واجهة التطبيق (RTL)
-│  ├─ css/styles.css          # التنسيقات المتجاوبة والوضع الليلي
-│  ├─ js/api.js               # عميل HTTP
-│  ├─ js/app.js               # منطق الواجهة وSocket.IO
-│  ├─ assets/                 # الأيقونات والشعار
-│  └─ manifest.json           # بيانات PWA
+│  ├─ index.html              # App UI (RTL)
+│  ├─ css/styles.css          # Responsive styles and dark mode
+│  ├─ js/api.js               # HTTP client
+│  ├─ js/app.js               # UI logic and Socket.IO
+│  ├─ assets/                 # Icons and logo
+│  └─ manifest.json           # PWA manifest
 ├─ scripts/
-│  ├─ dev-mysql.js            # MySQL مؤقت للتطوير
-│  ├─ init-db.js              # إنشاء المخطط
-│  ├─ seed.js                 # بيانات تجريبية
-│  └─ check-syntax.js         # فحص صياغة ملفات JS
+│  ├─ dev-mysql.js            # Temporary MySQL for development
+│  ├─ init-db.js              # Create schema
+│  ├─ seed.js                 # Seed data
+│  └─ check-syntax.js         # JS syntax check
 ├─ src/
-│  ├─ app.js                  # إعداد Express والأمان
-│  ├─ auth.js                 # الجلسات وكلمات المرور
-│  ├─ crypto.js               # تشفير النصوص والملفات
-│  ├─ db.js                   # اتصال MySQL والترحيلات
-│  ├─ realtime.js             # Socket.IO والحضور والكتابة
-│  ├─ routes/                 # مسارات API
-│  └─ services/               # منطق المحادثات والرسائل والمستخدمين
-├─ tests/                     # اختبارات الوحدة
-├─ server.js                  # نقطة تشغيل HTTP + Socket.IO
+│  ├─ app.js                  # Express and security setup
+│  ├─ auth.js                 # Sessions and passwords
+│  ├─ crypto.js               # Text and file encryption
+│  ├─ db.js                   # MySQL connection and migrations
+│  ├─ realtime.js             # Socket.IO, presence, typing
+│  ├─ routes/                 # API routes
+│  └─ services/               # Conversation, message, and user logic
+├─ tests/                     # Unit tests
+├─ server.js                  # HTTP + Socket.IO entry point
 └─ .env.example
 ```
 
-## واجهة API المختصرة
+## API Summary
 
-كل المسارات تحت `/api` وتحتاج جلسة صالحة ما عدا التسجيل والدخول.
+All routes are under `/api` and require a valid session except register and login.
 
-| الطريقة | المسار | الوظيفة |
+| Method | Path | Function |
 | --- | --- | --- |
-| `POST` | `/auth/register` | إنشاء حساب |
-| `POST` | `/auth/login` | تسجيل الدخول |
-| `POST` | `/auth/logout` | تسجيل الخروج |
-| `GET` | `/auth/me` | المستخدم الحالي |
-| `GET` | `/users?q=` | البحث عن مستخدمين |
-| `GET` | `/conversations` | قائمة المحادثات |
-| `POST` | `/conversations/direct` | فتح/إنشاء محادثة فردية |
-| `POST` | `/conversations/group` | إنشاء مجموعة |
-| `GET` | `/conversations/:id` | تفاصيل المحادثة |
-| `GET` | `/conversations/:id/messages` | الرسائل (مع ترقيم) |
-| `POST` | `/conversations/:id/messages` | إرسال رسالة أو ملف |
-| `POST` | `/conversations/:id/read` | تعليم كمقروء |
-| `POST` | `/conversations/:id/members` | إضافة عضو |
-| `PATCH` | `/conversations/:id` | تعديل المجموعة |
-| `DELETE` | `/conversations/:id/members/me` | مغادرة المجموعة |
-| `DELETE` | `/messages/:id` | حذف رسالة |
-| `POST` | `/messages/:id/reactions` | تبديل رد فعل |
-| `GET` | `/messages/:id/attachment` | تنزيل/عرض مرفق |
+| `POST` | `/auth/register` | Create account |
+| `POST` | `/auth/login` | Log in |
+| `POST` | `/auth/logout` | Log out |
+| `GET` | `/auth/me` | Current user |
+| `GET` | `/users?q=` | Search users |
+| `GET` | `/conversations` | List conversations |
+| `POST` | `/conversations/direct` | Open/create a direct chat |
+| `POST` | `/conversations/group` | Create a group |
+| `GET` | `/conversations/:id` | Conversation details |
+| `GET` | `/conversations/:id/messages` | Messages (paginated) |
+| `POST` | `/conversations/:id/messages` | Send a message or file |
+| `POST` | `/conversations/:id/read` | Mark as read |
+| `POST` | `/conversations/:id/members` | Add member |
+| `PATCH` | `/conversations/:id` | Edit group |
+| `DELETE` | `/conversations/:id/members/me` | Leave group |
+| `DELETE` | `/messages/:id` | Delete message |
+| `POST` | `/messages/:id/reactions` | Toggle reaction |
+| `GET` | `/messages/:id/attachment` | Download/view attachment |
 
-أحداث Socket.IO الرئيسية: `message:new`، `message:deleted`، `message:reaction`، `conversation:read`، `conversation:new`، `conversation:updated`، `conversation:removed`، `typing`، `presence:update`.
+Main Socket.IO events: `message:new`, `message:deleted`, `message:reaction`, `conversation:read`, `conversation:new`, `conversation:updated`, `conversation:removed`, `typing`, `presence:update`.
 
-إرسال الرسائل يستخدم `multipart/form-data` مع الحقول `clientId` و`body` و`file` الاختياري.
+Sending messages uses `multipart/form-data` with `clientId`, `body`, and optional `file`.
 
-## الاختبارات والفحص
+## Tests and Checks
 
 ```bash
 npm test
@@ -225,58 +229,54 @@ npm run check
 npm run smoke
 ```
 
-- `npm test` يشغّل اختبارات الوحدة (تشفير، التحقق من المدخلات، إلخ).
-- `npm run check` يفحص صياغة جميع ملفات JavaScript.
-- `npm run smoke` يختبر الـ API فعليًا ضد خادم يعمل على `http://localhost:3000` (أو `SMOKE_URL`): الدخول، المحادثات الفردية والمجموعات، الرسائل، إعادة الإرسال الآمن، المرفقات، القراءة، التفاعلات، الحذف، وتسجيل الخروج. يحتاج إلى `npm run db:seed` أولًا.
+- `npm test` runs unit tests (encryption, input validation, etc.).
+- `npm run check` checks the syntax of all JavaScript files.
+- `npm run smoke` tests the API against a running server on `http://localhost:3000` (or `SMOKE_URL`): login, direct and group conversations, messages, safe retry, attachments, read, reactions, deletion, and logout. Requires `npm run db:seed` first.
 
-لاختبار الـ API يدويًا يمكن استخدام `curl` أو Postman بعد حفظ ملف تعريف الارتباط الناتج عن الدخول.
+For manual API testing, use `curl` or Postman after saving the login cookie.
 
-## الأمان والخصوصية
+## Security and Privacy
 
-### ما هو مطبّق
+### Implemented
 
-- كلمات المرور مخزّنة باستخدام **bcrypt** مع Salt.
-- جلسات عبر ملف تعريف ارتباط `HttpOnly` و`SameSite=Lax`، وتُصبح `Secure` في الإنتاج، مع تخزين تجزئة SHA-256 للرمز في قاعدة البيانات.
-- تشفير نصوص الرسائل والملفات عند التخزين باستخدام **AES-256-GCM** (مفتاح من متغير البيئة).
-- التحقق من نوع الملفات المرفوعة وقراءة التوقيع الثنائي (magic bytes) للصور وPDF.
-- حماية بسيطة من XSS عبر CSP، وتنقية النصوص في الواجهة باستخدام `textContent`.
-- تحديد معدل محاولات الدخول والتسجيل.
-- فحص أصل الطلبات غير الآمنة، وقيود على حجم الطلبات والملفات.
-- لا تُرسل كلمات المرور أو رموز الجلسات إلى الواجهة.
+- Passwords stored using **bcrypt** with salt.
+- Sessions via `HttpOnly` and `SameSite=Lax` cookies; `Secure` in production; SHA-256 token hash stored in the database.
+- Message text and files encrypted at rest using **AES-256-GCM** (key from environment variable).
+- Upload type validation and binary signature (magic bytes) checks for images and PDF.
+- Basic XSS protection via CSP and UI text sanitization using `textContent`.
+- Rate limiting for login and registration.
+- Origin checks for unsafe requests, and request/file size limits.
+- Passwords and session tokens are not sent to the frontend.
 
-### ما هو غير مطبّق
+### Not Implemented
 
-- **لا يوجد تشفير من الطرف إلى الطرف (E2EE).** الرسائل تُفكّ على الخادم ليتمكن من عرضها وأرشفتها. من يملك وصولًا إلى الخادم أو مفتاح `MESSAGE_ENCRYPTION_KEY` يستطيع قراءة الرسائل.
-- لا يوجد تبادل مفاتيح بين الأجهزة، ولا مفاتيح متعددة الأجهزة، ولا تحقق من مفاتيح الطرف الآخر.
-- لا توجد مكالمات صوتية/مرئية، ولا رسائل تختفي تلقائيًا.
-- لا يوجد تشفير للنسخ الاحتياطية أو قاعدة البيانات ككل.
-- لا يوجد تدقيق أمني مستقل أو اختبار اختراق.
+- **No end-to-end encryption (E2EE).** Messages are decrypted on the server so it can display and archive them. Anyone with server access or `MESSAGE_ENCRYPTION_KEY` can read messages.
+- No device key exchange, no multi-device keys, and no peer key verification.
+- No voice/video calls and no disappearing messages.
+- No backup or whole-database encryption.
+- No independent security audit or penetration test.
 
-### توصيات الإنتاج
+### Production Recommendations
 
-1. استخدم HTTPS دائمًا (خلف Nginx أو Caddy أو موازن حمل) واضبط `NODE_ENV=production` و`APP_ORIGIN` على النطاق الحقيقي.
-2. استخدم مستخدم MySQL محدود الصلاحيات، ولا تستخدم `root`.
-3. احتفظ بـ `.env` خارج مستودع الكود، وقيّد صلاحيات قراءته.
-4. خذ نسخًا احتياطية مشفّرة لقاعدة البيانات ومجلد `data/uploads`.
-5. راقب السجلات، وحدّث التبعيات، وأعد تدوير مفاتيح الجلسات دوريًا.
-6. إذا كان E2EE مطلوبًا فعلًا، فهو تغيير معماري كبير: يجب توليد المفاتيح على الأجهزة، وتشفير المحتوى قبل إرساله، وعدم إرسال المفتاح الخاص إلى الخادم، مع تصميم منفصل للمجموعات والأجهزة المتعددة.
+1. Always use HTTPS (behind Nginx, Caddy, or a load balancer) and set `NODE_ENV=production` and `APP_ORIGIN` to the real domain.
+2. Use a limited-privilege MySQL user; do not use `root`.
+3. Keep `.env` outside source control and restrict read permissions.
+4. Take encrypted backups of the database and `data/uploads`.
+5. Monitor logs, update dependencies, and rotate session secrets periodically.
+6. If true E2EE is required, it is a major architectural change: keys must be generated on devices, content must be encrypted before sending, the private key must never be sent to the server, and groups/multi-device support must be designed separately.
 
-## الصيانة والترحيلات
+## Maintenance and Migrations
 
-- `initDatabase()` يطبّق المخطط من `db/schema.sql` ثم يتحقق من الترحيلات المطلوبة تلقائيًا.
-- الترحيل الحالي يضيف عمود `messages.client_id` والفهرس الفريد `(conversation_id, client_id)` لقواعد البيانات القديمة.
-- عند تغيير `MESSAGE_ENCRYPTION_KEY` ستصبح الرسائل القديمة غير قابلة للفك. احتفظ بالمفتاح بأمان ولا تغيّره دون خطة ترحيل.
-- لحذف البيانات التجريبية، احذف قاعدة البيانات وأعد إنشاءها، أو احذف الحسابات يدويًا.
+- `initDatabase()` applies the schema from `db/schema.sql` and then checks required migrations automatically.
+- The current migration adds `messages.client_id` and the unique index `(conversation_id, client_id)` for older databases.
+- Changing `MESSAGE_ENCRYPTION_KEY` makes old messages undecryptable. Keep the key safe and do not change it without a migration plan.
+- To remove demo data, drop and recreate the database, or delete accounts manually.
 
-## استكشاف الأخطاء
+## Troubleshooting
 
-- **`ECONNREFUSED 127.0.0.1:3306`**: MySQL غير مشغّل أو بيانات الاتصال غير صحيحة. تحقق من `DB_*` أو استخدم `npm run dev:mysql`.
-- **فشل تحميل MySQL المؤقت**: تحقق من الاتصال بالإنترنت ومن توفر مساحة كافية في `%TEMP%\mysqlmsn`. إذا كان الإصدار غير متاح لنظامك، عدّل `version` في `scripts/dev-mysql.js`.
-- **`npm` لا يعمل في PowerShell**: استخدم `npm.cmd` على Windows.
-- **تعذر الاتصال بـ Socket.IO**: تحقق من `APP_ORIGIN`، ومن أن منفذ الخادم مفتوح في جدار الحماية، ومن أنك تستخدم نفس المضيف/المنفذ في المتصفح.
-- **رفض ملف مرفوع**: الأنواع المسموحة هي JPEG وPNG وWebP وGIF وPDF فقط، والحد الافتراضي 10MB.
-- **لا تظهر الرسائل القديمة**: استخدم زر «تحميل الرسائل الأقدم» أعلى المحادثة.
-
-## الترخيص
-
-هذا المشروع مخصص للاستخدام الشخصي/التعليمي. راجع الترخيص إن أضفته لاحقًا قبل النشر العام.
+- **`ECONNREFUSED 127.0.0.1:3306`**: MySQL is not running or DB credentials are incorrect. Check `DB_*` or use `npm run dev:mysql`.
+- **Temporary MySQL download failure**: Check internet connection and available space in `%TEMP%\mysqlmsn`. If the version is unavailable for your system, change `version` in `scripts/dev-mysql.js`.
+- **`npm` does not work in PowerShell**: Use `npm.cmd` on Windows.
+- **Cannot connect to Socket.IO**: Check `APP_ORIGIN`, make sure the server port is open in the firewall, and use the same host/port in the browser.
+- **Uploaded file rejected**: Allowed types are JPEG, PNG, WebP, GIF, and PDF only; default limit is 10MB.
+- **Old messages do not appear**: Use the “Load older messages” button at the top of the conversation.
