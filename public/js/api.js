@@ -25,7 +25,7 @@ async function request(path, { method = 'GET', body, headers = {} } = {}) {
   try {
     response = await fetch(path, options);
   } catch {
-    throw new ApiError('تعذر الاتصال بالخادم. تحقق من الشبكة.', 0, 'network');
+    throw new ApiError('Could not reach the server. Check your network.', 0, 'network');
   }
 
   const raw = await response.text();
@@ -43,7 +43,7 @@ async function request(path, { method = 'GET', body, headers = {} } = {}) {
       window.dispatchEvent(new CustomEvent('n2n:unauthorized'));
     }
     throw new ApiError(
-      data?.error?.message || `حدث خطأ (${response.status})`,
+      data?.error?.message || `An error occurred (${response.status})`,
       response.status,
       data?.error?.code || 'http_error'
     );

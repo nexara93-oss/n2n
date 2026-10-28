@@ -17,6 +17,7 @@ async function main() {
   process.env.DB_PASSWORD = '';
   process.env.DB_NAME = db.dbName;
   process.env.NODE_ENV = process.env.NODE_ENV || 'development';
+  console.log(`[dev] mysql ready on 127.0.0.1:${db.port} (user ${db.username})`);
 
   const { initDatabase, closePool } = require('../src/db');
   const { seedDatabase } = require('./seed');

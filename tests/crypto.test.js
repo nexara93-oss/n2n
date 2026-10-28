@@ -9,8 +9,8 @@ const {
   sha256
 } = require('../src/crypto');
 
-test('encrypts and decrypts Arabic text without loss', () => {
-  const text = 'مرحبًا بك في N2N Chat 👋';
+test('encrypts and decrypts Unicode text without loss', () => {
+  const text = 'Welcome to N2N Chat 👋';
   const payload = encryptText(text);
   assert.ok(payload.enc);
   assert.ok(payload.iv);

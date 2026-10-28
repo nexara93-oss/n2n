@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS users (
   avatar_path VARCHAR(255) NULL,
   avatar_mime VARCHAR(100) NULL,
   avatar_version INT UNSIGNED NOT NULL DEFAULT 0,
-  about VARCHAR(160) NOT NULL DEFAULT 'متاح',
+  about VARCHAR(160) NOT NULL DEFAULT 'Available',
   last_seen DATETIME(3) NULL,
   created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   UNIQUE KEY uq_users_username (username)

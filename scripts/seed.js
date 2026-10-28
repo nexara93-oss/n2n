@@ -36,14 +36,14 @@ async function seedDatabase({ quiet = false } = {}) {
     return { skipped: true };
   }
 
-  const ahmad = await createUser('ahmad', 'أحمد', '#00a884', 'أعمل على N2N');
-  const sara = await createUser('sara', 'سارة', '#6a5acd', 'أحب القهوة والكود');
-  const omar = await createUser('omar', 'عمر', '#e67e22', 'مصمم واجهات');
+  const ahmad = await createUser('ahmad', 'Ahmad', '#00a884', 'Working on N2N');
+  const sara = await createUser('sara', 'Sara', '#6a5acd', 'Coffee and code');
+  const omar = await createUser('omar', 'Omar', '#e67e22', 'UI designer');
 
   const conversationId = randomId();
   await query(
     `INSERT INTO conversations (id, type, name, avatar_color, created_by, created_at, last_message_at)
-     VALUES (?, 'group', 'فريق N2N', '#00a884', ?, DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 20 MINUTE), UTC_TIMESTAMP(3))`,
+     VALUES (?, 'group', 'N2N Team', '#00a884', ?, DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 20 MINUTE), UTC_TIMESTAMP(3))`,
     [conversationId, ahmad.id]
   );
   await query(
@@ -53,10 +53,10 @@ async function seedDatabase({ quiet = false } = {}) {
   );
 
   const seqs = [];
-  seqs.push(await addMessage(conversationId, ahmad.id, 'أهلًا بكم في N2N 👋', 18));
-  seqs.push(await addMessage(conversationId, sara.id, 'واجهة سريعة جدًا! أعجبني الشكل.', 15));
-  seqs.push(await addMessage(conversationId, omar.id, 'جاهزون للتجربة على الهاتف والكمبيوتر.', 12));
-  seqs.push(await addMessage(conversationId, ahmad.id, 'تمام. أرسلوا أي ملاحظة هنا.', 8));
+  seqs.push(await addMessage(conversationId, ahmad.id, 'Welcome to N2N 👋', 18));
+  seqs.push(await addMessage(conversationId, sara.id, 'The interface is really fast! I like the look.', 15));
+  seqs.push(await addMessage(conversationId, omar.id, 'Ready to test on phone and desktop.', 12));
+  seqs.push(await addMessage(conversationId, ahmad.id, 'Great. Send any feedback here.', 8));
 
   await query(
     'UPDATE conversations SET last_message_at = UTC_TIMESTAMP(3) WHERE id = ?',

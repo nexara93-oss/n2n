@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#00a884">
-  <meta name="description" content="N2N Chat — دردشة ويب سريعة وبسيطة تعمل على الكمبيوتر والهاتف.">
+  <meta name="description" content="N2N Chat — A fast, simple web chat that works on desktop and mobile.">
   <title>N2N Chat</title>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
@@ -20,7 +20,7 @@
     <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5"></path><path d="M15 12H3"></path><path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"></path></symbol>
     <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></symbol>
     <symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-9.33-5"></path><path d="M6 8c0 7-3 7-3 9h12"></path><path d="M10 21h4M3 3l18 18"></path></symbol>
-    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5"></path><path d="m11 6-6 6 6 6"></path></symbol>
     <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></symbol>
     <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"></path></symbol>
     <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m21 11.5-8.5 8.5a6 6 0 0 1-8.5-8.5l9-9a4 4 0 0 1 5.5 5.5l-9 9a2 2 0 0 1-3-3l8.5-8.5"></path></symbol>
@@ -57,15 +57,15 @@
     <div class="auth-brand">
       <div class="brand-topline">
         <div class="brand-mark">N2N</div>
-        <span>دردشة ويب بلا تعقيد</span>
+        <span>Web chat without the clutter</span>
       </div>
       <div class="brand-copy">
-        <h1>رسائل سريعة.<br>على كل أجهزتك.</h1>
-        <p>واجهة مألوفة، فتح فوري، وتجربة خفيفة تعمل على الكمبيوتر والهاتف بدون تثبيت.</p>
+        <h1>Fast messages.<br>On all your devices.</h1>
+        <p>A familiar interface, instant loading, and a lightweight experience on desktop and mobile with no install.</p>
         <div class="brand-features">
-          <div><svg class="icon"><use href="#i-message"></use></svg><span>محادثات فردية ومجموعات</span></div>
-          <div><svg class="icon"><use href="#i-image"></use></svg><span>صور وملفات PDF</span></div>
-          <div><svg class="icon"><use href="#i-lock"></use></svg><span>جلسات آمنة وتشفير للبيانات المخزنة</span></div>
+          <div><svg class="icon"><use href="#i-message"></use></svg><span>Direct chats and groups</span></div>
+          <div><svg class="icon"><use href="#i-image"></use></svg><span>Photos and PDF files</span></div>
+          <div><svg class="icon"><use href="#i-lock"></use></svg><span>Secure sessions and encrypted storage</span></div>
         </div>
       </div>
       <div class="brand-footer">N2N Chat · HTML / CSS / JS · MySQL</div>
@@ -74,65 +74,65 @@
     <div class="auth-panel">
       <div class="auth-card">
         <div class="auth-logo">N2N</div>
-        <h2 id="auth-title">مرحبًا بعودتك</h2>
-        <p id="auth-subtitle" class="muted">سجّل الدخول لمتابعة محادثاتك.</p>
+        <h2 id="auth-title">Welcome back</h2>
+        <p id="auth-subtitle" class="muted">Sign in to continue your conversations.</p>
 
-        <div class="auth-tabs" role="tablist" aria-label="دخول أو حساب جديد">
-          <button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true">تسجيل الدخول</button>
-          <button type="button" class="auth-tab" data-auth-tab="register" role="tab" aria-selected="false">حساب جديد</button>
+        <div class="auth-tabs" role="tablist" aria-label="Sign in or create an account">
+          <button type="button" class="auth-tab active" data-auth-tab="login" role="tab" aria-selected="true">Sign in</button>
+          <button type="button" class="auth-tab" data-auth-tab="register" role="tab" aria-selected="false">Create account</button>
         </div>
 
         <form id="auth-form" novalidate>
           <label class="field">
-            <span>اسم المستخدم</span>
-            <input id="auth-username" name="username" autocomplete="username" inputmode="latin" placeholder="مثال: ahmad" maxlength="24" required>
+            <span>Username</span>
+            <input id="auth-username" name="username" autocomplete="username" inputmode="latin" placeholder="Example: ahmad" maxlength="24" required>
           </label>
           <label class="field" id="display-name-field" hidden>
-            <span>الاسم الظاهر</span>
-            <input id="auth-display-name" name="displayName" autocomplete="name" placeholder="مثال: أحمد" maxlength="60">
+            <span>Display name</span>
+            <input id="auth-display-name" name="displayName" autocomplete="name" placeholder="Example: Ahmad" maxlength="60">
           </label>
           <label class="field">
-            <span>كلمة المرور</span>
-            <input id="auth-password" name="password" type="password" autocomplete="current-password" placeholder="8 أحرف على الأقل" maxlength="128" required>
+            <span>Password</span>
+            <input id="auth-password" name="password" type="password" autocomplete="current-password" placeholder="At least 8 characters" maxlength="128" required>
           </label>
           <p id="auth-error" class="form-error" role="alert" hidden></p>
-          <button type="submit" class="btn btn-primary btn-block" id="auth-submit">دخول</button>
+          <button type="submit" class="btn btn-primary btn-block" id="auth-submit">Sign in</button>
         </form>
 
         <div class="demo-box">
-          <span>تجربة سريعة</span>
+          <span>Quick demo</span>
           <div class="demo-users">
-            <button type="button" class="demo-chip" data-demo="ahmad">أحمد</button>
-            <button type="button" class="demo-chip" data-demo="sara">سارة</button>
-            <button type="button" class="demo-chip" data-demo="omar">عمر</button>
+            <button type="button" class="demo-chip" data-demo="ahmad">Ahmad</button>
+            <button type="button" class="demo-chip" data-demo="sara">Sara</button>
+            <button type="button" class="demo-chip" data-demo="omar">Omar</button>
           </div>
-          <small>كلمة المرور للجميع: <b>12345678</b></small>
+          <small>Password for all: <b>12345678</b></small>
         </div>
       </div>
     </div>
   </section>
 
   <section id="main-screen" class="main-screen" hidden>
-    <aside class="sidebar" aria-label="قائمة المحادثات">
+    <aside class="sidebar" aria-label="Conversation list">
       <header class="sidebar-header">
-        <button type="button" class="me-button" id="me-button" aria-label="ملفي الشخصي">
+        <button type="button" class="me-button" id="me-button" aria-label="My profile">
           <span class="avatar avatar-sm" id="me-avatar"></span>
           <span class="me-copy">
             <strong id="me-name">—</strong>
-            <small id="me-about">متاح</small>
+            <small id="me-about">Available</small>
           </span>
         </button>
         <div class="sidebar-actions">
-          <button type="button" class="icon-btn" id="notifications-btn" title="تفعيل الإشعارات" aria-label="تفعيل الإشعارات">
+          <button type="button" class="icon-btn" id="notifications-btn" title="Enable notifications" aria-label="Enable notifications">
             <svg class="icon"><use href="#i-bell"></use></svg>
           </button>
-          <button type="button" class="icon-btn" id="new-chat-btn" title="محادثة جديدة" aria-label="محادثة جديدة">
+          <button type="button" class="icon-btn" id="new-chat-btn" title="New chat" aria-label="New chat">
             <svg class="icon"><use href="#i-plus"></use></svg>
           </button>
-          <button type="button" class="icon-btn" id="theme-btn" title="المظهر" aria-label="تبديل المظهر">
+          <button type="button" class="icon-btn" id="theme-btn" title="Appearance" aria-label="Toggle appearance">
             <svg class="icon"><use href="#i-moon"></use></svg>
           </button>
-          <button type="button" class="icon-btn" id="logout-btn" title="تسجيل الخروج" aria-label="تسجيل الخروج">
+          <button type="button" class="icon-btn" id="logout-btn" title="Sign out" aria-label="Sign out">
             <svg class="icon"><use href="#i-logout"></use></svg>
           </button>
         </div>
@@ -140,31 +140,31 @@
 
       <div class="search-box">
         <svg class="icon"><use href="#i-search"></use></svg>
-        <input type="search" id="conversation-search" placeholder="ابحث في المحادثات" autocomplete="off">
+        <input type="search" id="conversation-search" placeholder="Search conversations" autocomplete="off">
       </div>
 
       <div class="conversation-list" id="conversation-list"></div>
     </aside>
 
-    <main class="chat" id="chat" aria-label="المحادثة">
+    <main class="chat" id="chat" aria-label="Conversation">
       <div id="empty-state" class="empty-state">
         <div class="empty-art">
           <div class="empty-ring"></div>
           <svg class="icon empty-icon"><use href="#i-message"></use></svg>
         </div>
         <h2>N2N Chat</h2>
-        <p>اختر محادثة من القائمة، أو ابدأ محادثة جديدة.</p>
+        <p>Choose a conversation from the list, or start a new one.</p>
         <button type="button" class="btn btn-primary" id="empty-new-chat">
           <svg class="icon"><use href="#i-plus"></use></svg>
-          محادثة جديدة
+          New chat
         </button>
-        <div class="empty-note"><svg class="icon"><use href="#i-lock"></use></svg> رسائلك محفوظة في MySQL ومشفرة في التخزين.</div>
+        <div class="empty-note"><svg class="icon"><use href="#i-lock"></use></svg> Your messages are stored in MySQL and encrypted at rest.</div>
       </div>
 
       <div id="chat-view" class="chat-view" hidden>
         <header class="chat-header">
-          <button type="button" class="icon-btn back-btn" id="back-btn" aria-label="رجوع">
-            <svg class="icon"><use href="#i-arrow-right"></use></svg>
+          <button type="button" class="icon-btn back-btn" id="back-btn" aria-label="Back">
+            <svg class="icon"><use href="#i-arrow-left"></use></svg>
           </button>
           <button type="button" class="chat-contact" id="chat-contact">
             <span class="avatar avatar-sm" id="chat-avatar"></span>
@@ -174,21 +174,21 @@
             </span>
           </button>
           <div class="chat-actions">
-            <button type="button" class="icon-btn" id="chat-notifications-btn" title="كتم المحادثة" aria-label="كتم المحادثة">
+            <button type="button" class="icon-btn" id="chat-notifications-btn" title="Mute conversation" aria-label="Mute conversation">
               <svg class="icon"><use href="#i-bell"></use></svg>
             </button>
-            <button type="button" class="icon-btn" id="chat-info-btn" title="معلومات المحادثة" aria-label="معلومات المحادثة">
+            <button type="button" class="icon-btn" id="chat-info-btn" title="Conversation info" aria-label="Conversation info">
               <svg class="icon"><use href="#i-info"></use></svg>
             </button>
           </div>
         </header>
 
         <div class="messages-scroll" id="messages-scroll">
-          <button type="button" class="load-older" id="load-older" hidden>تحميل رسائل أقدم</button>
+          <button type="button" class="load-older" id="load-older" hidden>Load older messages</button>
           <div id="messages-list" class="messages-list"></div>
           <div id="typing-indicator" class="typing-indicator" hidden>
             <span class="typing-dots"><i></i><i></i><i></i></span>
-            <span id="typing-text">يكتب...</span>
+            <span id="typing-text">Typing...</span>
           </div>
         </div>
 
@@ -197,32 +197,32 @@
         <div id="composer-notice" class="composer-notice" hidden></div>
 
         <form id="composer" class="composer">
-          <button type="button" class="icon-btn composer-icon" id="emoji-btn" title="إيموجي" aria-label="إيموجي">
+          <button type="button" class="icon-btn composer-icon" id="emoji-btn" title="Emoji" aria-label="Emoji">
             <svg class="icon"><use href="#i-smile"></use></svg>
           </button>
-          <button type="button" class="icon-btn composer-icon" id="attach-btn" title="إرفاق أي ملف" aria-label="إرفاق أي ملف">
+          <button type="button" class="icon-btn composer-icon" id="attach-btn" title="Attach any file" aria-label="Attach any file">
             <svg class="icon"><use href="#i-paperclip"></use></svg>
           </button>
-          <button type="button" class="icon-btn composer-icon voice-btn" id="voice-btn" title="تسجيل رسالة صوتية" aria-label="تسجيل رسالة صوتية">
+          <button type="button" class="icon-btn composer-icon voice-btn" id="voice-btn" title="Record a voice message" aria-label="Record a voice message">
             <svg class="icon"><use href="#i-mic"></use></svg>
           </button>
           <input type="file" id="file-input" hidden>
           <div class="composer-input-wrap">
             <div id="attachment-preview" class="attachment-preview" hidden></div>
-            <textarea id="message-input" rows="1" placeholder="اكتب رسالة" maxlength="4000" aria-label="اكتب رسالة"></textarea>
+            <textarea id="message-input" rows="1" placeholder="Write a message" maxlength="4000" aria-label="Write a message"></textarea>
             <div id="recording-bar" class="recording-bar" hidden>
               <span class="recording-dot" aria-hidden="true"></span>
               <span class="recording-time" id="recording-time">0:00</span>
-              <span class="recording-hint">جارٍ التسجيل…</span>
-              <button type="button" class="recording-action recording-cancel" id="record-cancel" title="إلغاء التسجيل" aria-label="إلغاء التسجيل">
+              <span class="recording-hint">Recording…</span>
+              <button type="button" class="recording-action recording-cancel" id="record-cancel" title="Cancel recording" aria-label="Cancel recording">
                 <svg class="icon"><use href="#i-close"></use></svg>
               </button>
-              <button type="button" class="recording-action recording-stop" id="record-stop" title="إرسال التسجيل" aria-label="إرسال التسجيل">
+              <button type="button" class="recording-action recording-stop" id="record-stop" title="Send recording" aria-label="Send recording">
                 <svg class="icon"><use href="#i-send"></use></svg>
               </button>
             </div>
           </div>
-          <button type="submit" class="send-btn" id="send-btn" title="إرسال" aria-label="إرسال">
+          <button type="submit" class="send-btn" id="send-btn" title="Send" aria-label="Send">
             <svg class="icon"><use href="#i-send"></use></svg>
           </button>
         </form>
@@ -235,7 +235,7 @@
   <div id="context-menu" class="context-menu" hidden></div>
 
   <div id="lightbox" class="lightbox" hidden>
-    <button type="button" class="lightbox-close icon-btn" id="lightbox-close" aria-label="إغلاق">
+    <button type="button" class="lightbox-close icon-btn" id="lightbox-close" aria-label="Close">
       <svg class="icon"><use href="#i-close"></use></svg>
     </button>
     <img id="lightbox-image" alt="">

@@ -86,7 +86,7 @@ async function main() {
   assert.equal(invalid.status, 401);
   log('reject invalid session');
 
-  const users = await request(ahmad.cookie, `/api/users?q=${encodeURIComponent('سارة')}`);
+  const users = await request(ahmad.cookie, `/api/users?q=${encodeURIComponent('Sara')}`);
   assert.ok(users.data.users.some((user) => user.id === sara.user.id));
   log('user search');
 
@@ -151,19 +151,19 @@ async function main() {
   const clientId = `smoke_${Date.now()}_a`;
   const sent = await request(ahmad.cookie, `/api/conversations/${directId}/messages`, {
     method: 'POST',
-    body: { body: 'مرحبًا من اختبار N2N', clientId }
+    body: { body: 'Hello from the N2N test', clientId }
   });
   const message = sent.data.message;
-  assert.equal(message.text, 'مرحبًا من اختبار N2N');
+  assert.equal(message.text, 'Hello from the N2N test');
   assert.equal(message.sender.id, ahmad.user.id);
   log('send text');
 
   const duplicate = await request(ahmad.cookie, `/api/conversations/${directId}/messages`, {
     method: 'POST',
-    body: { body: 'نص مختلف', clientId }
+    body: { body: 'Different text', clientId }
   });
   assert.equal(duplicate.data.message.id, message.id);
-  assert.equal(duplicate.data.message.text, 'مرحبًا من اختبار N2N');
+  assert.equal(duplicate.data.message.text, 'Hello from the N2N test');
   log('idempotent clientId');
 
   const saraList = await request(sara.cookie, `/api/conversations/${directId}/messages`);
@@ -183,7 +183,7 @@ async function main() {
 
   const form = new FormData();
   form.append('clientId', `smoke_${Date.now()}_pdf`);
-  form.append('body', 'ملف PDF تجريبي');
+  form.append('body', 'Sample PDF file');
   form.append('file', new Blob([Buffer.from('%PDF-1.4\n% smoke test\n%%EOF')], { type: 'application/pdf' }), 'smoke.pdf');
   const uploaded = await request(ahmad.cookie, `/api/conversations/${directId}/messages`, {
     method: 'POST',
@@ -209,7 +209,7 @@ async function main() {
 
   const group = await request(ahmad.cookie, '/api/conversations/group', {
     method: 'POST',
-    body: { name: 'مجموعة الاختبار', memberIds: [sara.user.id] }
+    body: { name: 'Test Group', memberIds: [sara.user.id] }
   });
   const groupId = group.data.conversation.id;
   assert.equal(group.data.conversation.isGroup, true);
@@ -224,14 +224,14 @@ async function main() {
 
   const renamed = await request(ahmad.cookie, `/api/conversations/${groupId}`, {
     method: 'PATCH',
-    body: { name: 'مجموعة N2N للاختبار' }
+    body: { name: 'N2N Test Group' }
   });
-  assert.equal(renamed.data.conversation.title, 'مجموعة N2N للاختبار');
+  assert.equal(renamed.data.conversation.title, 'N2N Test Group');
   log('rename group');
 
   const groupMessage = await request(sara.cookie, `/api/conversations/${groupId}/messages`, {
     method: 'POST',
-    body: { body: 'رسالة داخل المجموعة', clientId: `smoke_${Date.now()}_g` }
+    body: { body: 'Message inside the group', clientId: `smoke_${Date.now()}_g` }
   });
   assert.equal(groupMessage.data.message.sender.id, sara.user.id);
   log('group message');
@@ -298,7 +298,7 @@ async function main() {
   );
   await expectStatus(omar.cookie, `/api/conversations/${groupId}/messages`, 403, {
     method: 'POST',
-    body: { body: 'رسالة من عضو مكتوم', clientId: `smoke_${Date.now()}_restricted` }
+    body: { body: 'Message from a restricted member', clientId: `smoke_${Date.now()}_restricted` }
   });
   await expectStatus(
     omar.cookie,
@@ -319,7 +319,7 @@ async function main() {
   );
   const afterUnrestrict = await request(omar.cookie, `/api/conversations/${groupId}/messages`, {
     method: 'POST',
-    body: { body: 'رسالة بعد إلغاء الكتم', clientId: `smoke_${Date.now()}_unrestricted` }
+    body: { body: 'Message after the restriction was lifted', clientId: `smoke_${Date.now()}_unrestricted` }
   });
   assert.ok(afterUnrestrict.data.message.id);
   log('admin lifts restriction and member can send again');

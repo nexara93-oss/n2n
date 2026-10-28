@@ -1,9 +1,9 @@
 {
   "name": "N2N Chat",
   "short_name": "N2N",
-  "description": "دردشة ويب سريعة وبسيطة تعمل على الكمبيوتر والهاتف.",
-  "lang": "ar",
-  "dir": "rtl",
+  "description": "A fast, simple web chat that works on desktop and mobile.",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

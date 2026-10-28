@@ -2,7 +2,7 @@
   "name": "n2n-chat",
   "version": "1.0.0",
   "private": true,
-  "description": "N2N Chat — تطبيق دردشة ويب سريع وبسيط بواجهة تشبه واتساب، مبني بـ HTML/CSS/JS و Node.js و MySQL.",
+  "description": "N2N Chat — a fast, simple web chat app with a familiar messaging interface, built with HTML/CSS/JS, Node.js, and MySQL.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

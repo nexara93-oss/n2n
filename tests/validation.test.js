@@ -15,24 +15,24 @@ test('normalizes valid registration input', () => {
   assert.deepEqual(
     validateRegistration({
       username: '  Ahmad_1 ',
-      displayName: '  أحمد  ',
+      displayName: '  Ahmad  ',
       password: '12345678'
     }),
-    { username: 'ahmad_1', displayName: 'أحمد', password: '12345678' }
+    { username: 'ahmad_1', displayName: 'Ahmad', password: '12345678' }
   );
 });
 
 test('rejects invalid registration input', () => {
   assert.throws(
-    () => validateRegistration({ username: 'a', displayName: 'أحمد', password: '12345678' }),
+    () => validateRegistration({ username: 'a', displayName: 'Ahmad', password: '12345678' }),
     (error) => error instanceof ApiError && error.code === 'invalid_username'
   );
   assert.throws(
-    () => validateRegistration({ username: 'ahmad', displayName: 'أ', password: '12345678' }),
+    () => validateRegistration({ username: 'ahmad', displayName: 'A', password: '12345678' }),
     (error) => error instanceof ApiError && error.code === 'invalid_display_name'
   );
   assert.throws(
-    () => validateRegistration({ username: 'ahmad', displayName: 'أحمد', password: 'short' }),
+    () => validateRegistration({ username: 'ahmad', displayName: 'Ahmad', password: 'short' }),
     (error) => error instanceof ApiError && error.code === 'invalid_password'
   );
 });

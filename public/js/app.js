@@ -56,10 +56,10 @@ function safeDate(value) {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-const timeFormatter = new Intl.DateTimeFormat('ar', { hour: '2-digit', minute: '2-digit' });
-const weekdayFormatter = new Intl.DateTimeFormat('ar', { weekday: 'long' });
-const shortDateFormatter = new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'short' });
-const longDateFormatter = new Intl.DateTimeFormat('ar', { day: 'numeric', month: 'long', year: 'numeric' });
+const timeFormatter = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit' });
+const weekdayFormatter = new Intl.DateTimeFormat('en-US', { weekday: 'long' });
+const shortDateFormatter = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'short' });
+const longDateFormatter = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
 
 function dayKey(value) {
   const date = safeDate(value);
@@ -89,7 +89,7 @@ function formatListTime(value) {
   if (!date) return '';
   const now = new Date();
   if (isSameDay(date, now)) return timeFormatter.format(date);
-  if (isYesterday(date)) return 'أمس';
+  if (isYesterday(date)) return 'Yesterday';
   const diff = now.getTime() - date.getTime();
   if (diff >= 0 && diff < 6 * 24 * 60 * 60 * 1000) return weekdayFormatter.format(date);
   if (date.getFullYear() === now.getFullYear()) return shortDateFormatter.format(date);
@@ -100,8 +100,8 @@ function formatDateLabel(value) {
   const date = safeDate(value);
   if (!date) return '';
   const now = new Date();
-  if (isSameDay(date, now)) return 'اليوم';
-  if (isYesterday(date)) return 'أمس';
+  if (isSameDay(date, now)) return 'Today';
+  if (isYesterday(date)) return 'Yesterday';
   const diff = now.getTime() - date.getTime();
   if (diff >= 0 && diff < 6 * 24 * 60 * 60 * 1000) return weekdayFormatter.format(date);
   if (date.getFullYear() === now.getFullYear()) return shortDateFormatter.format(date);
@@ -110,11 +110,11 @@ function formatDateLabel(value) {
 
 function formatLastSeen(value) {
   const date = safeDate(value);
-  if (!date) return 'آخر ظهور غير معروف';
+  if (!date) return 'Last seen unknown';
   const now = new Date();
-  if (isSameDay(date, now)) return `آخر ظهور اليوم، ${timeFormatter.format(date)}`;
-  if (isYesterday(date)) return `آخر ظهور أمس، ${timeFormatter.format(date)}`;
-  return `آخر ظهور ${formatDateLabel(date)}`;
+  if (isSameDay(date, now)) return `Last seen today at ${timeFormatter.format(date)}`;
+  if (isYesterday(date)) return `Last seen yesterday at ${timeFormatter.format(date)}`;
+  return `Last seen ${formatDateLabel(date)}`;
 }
 
 function formatBytes(bytes) {
@@ -388,7 +388,7 @@ function applyTheme(theme) {
   const meta = $('meta[name="theme-color"]');
   if (meta) meta.content = value === 'dark' ? '#0b141a' : '#00a884';
   setIcon(dom.themeBtn, value === 'dark' ? 'sun' : 'moon');
-  const label = value === 'dark' ? 'التبديل إلى الوضع الفاتح' : 'التبديل إلى الوضع الداكن';
+  const label = value === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
   dom.themeBtn.title = label;
   dom.themeBtn.setAttribute('aria-label', label);
 }
@@ -425,11 +425,11 @@ function setAuthMode(mode) {
     tab.setAttribute('aria-selected', String(active));
   });
   dom.displayNameField.hidden = !register;
-  dom.authTitle.textContent = register ? 'أنشئ حسابك' : 'مرحبًا بعودتك';
+  dom.authTitle.textContent = register ? 'Create your account' : 'Welcome back';
   dom.authSubtitle.textContent = register
-    ? 'اسم مستخدم واحد، وكل محادثاتك في مكان واحد.'
-    : 'سجّل الدخول لمتابعة محادثاتك.';
-  dom.authSubmit.textContent = register ? 'إنشاء الحساب' : 'دخول';
+    ? 'One username, all your conversations in one place.'
+    : 'Sign in to continue your conversations.';
+  dom.authSubmit.textContent = register ? 'Create account' : 'Sign in';
   dom.authPassword.autocomplete = register ? 'new-password' : 'current-password';
   dom.authError.hidden = true;
   if (window.innerWidth > 860) {
@@ -456,13 +456,13 @@ async function onAuthSubmit(event) {
   const password = dom.authPassword.value;
   const register = state.authMode === 'register';
 
-  if (!username) return showAuthError('أدخل اسم المستخدم.');
-  if (register && displayName.length < 2) return showAuthError('أدخل الاسم الظاهر (حرفان على الأقل).');
-  if (!password) return showAuthError('أدخل كلمة المرور.');
+  if (!username) return showAuthError('Enter your username.');
+  if (register && displayName.length < 2) return showAuthError('Enter a display name (at least 2 characters).');
+  if (!password) return showAuthError('Enter your password.');
 
   state.authBusy = true;
   dom.authSubmit.disabled = true;
-  dom.authSubmit.textContent = register ? 'جارٍ إنشاء الحساب...' : 'جارٍ الدخول...';
+  dom.authSubmit.textContent = register ? 'Creating account...' : 'Signing in...';
   try {
     const payload = register ? { username, displayName, password } : { username, password };
     const data = register
@@ -472,12 +472,12 @@ async function onAuthSubmit(event) {
     dom.authPassword.value = '';
     await enterApp();
   } catch (error) {
-    showAuthError(error.message || 'تعذر إكمال العملية.');
+    showAuthError(error.message || 'Could not complete the operation.');
   } finally {
     state.authBusy = false;
     dom.authSubmit.disabled = false;
     dom.authSubmit.textContent =
-      state.authMode === 'register' ? 'إنشاء الحساب' : 'دخول';
+      state.authMode === 'register' ? 'Create account' : 'Sign in';
   }
 }
 
@@ -585,7 +585,7 @@ function onUnauthorized() {
   if (state.unauthorizedHandled) return;
   if (!dom.authScreen.hidden && !state.user) return;
   state.unauthorizedHandled = true;
-  showAuth({ message: 'انتهت الجلسة. سجّل الدخول من جديد.', clearForm: false });
+  showAuth({ message: 'Session expired. Please sign in again.', clearForm: false });
 }
 
 async function bootstrap() {
@@ -599,7 +599,7 @@ async function bootstrap() {
     }
   } catch (error) {
     if (error.status !== 401) {
-      message = 'تعذر الاتصال بالخادم. تحقق من تشغيل الخادم وقاعدة البيانات.';
+      message = 'Could not reach the server. Check that the server and database are running.';
     }
   } finally {
     setTimeout(() => dom.boot.classList.add('is-hidden'), 180);
@@ -621,7 +621,7 @@ function setConnection(status) {
 function connectSocket() {
   if (typeof window.io !== 'function') {
     setConnection('offline');
-    toast('تعذر تحميل الاتصال المباشر. أعد تحميل الصفحة.', 'error', 5000);
+    toast('Could not load the live connection. Reload the page.', 'error', 5000);
     return;
   }
   if (state.socket) {
@@ -658,9 +658,9 @@ function connectSocket() {
 
 async function logout() {
   const confirmed = await confirmAction({
-    title: 'تسجيل الخروج',
-    message: 'هل تريد إنهاء الجلسة على هذا الجهاز؟',
-    confirmText: 'خروج',
+    title: 'Sign out',
+    message: 'Do you want to end your session on this device?',
+    confirmText: 'Sign out',
     danger: true
   });
   if (!confirmed) return;
@@ -688,39 +688,39 @@ function updateNotificationButton() {
   const permission = state.notificationPermission;
   if (permission === 'granted') {
     setIcon(dom.notificationsBtn, 'bell');
-    dom.notificationsBtn.title = 'الإشعارات مفعلة';
-    dom.notificationsBtn.setAttribute('aria-label', 'الإشعارات مفعلة');
+    dom.notificationsBtn.title = 'Notifications enabled';
+    dom.notificationsBtn.setAttribute('aria-label', 'Notifications enabled');
   } else if (permission === 'denied') {
     setIcon(dom.notificationsBtn, 'bell-off');
-    dom.notificationsBtn.title = 'الإشعارات معطلة من المتصفح';
-    dom.notificationsBtn.setAttribute('aria-label', 'الإشعارات معطلة من المتصفح');
+    dom.notificationsBtn.title = 'Notifications blocked by the browser';
+    dom.notificationsBtn.setAttribute('aria-label', 'Notifications blocked by the browser');
   } else {
     setIcon(dom.notificationsBtn, 'bell');
-    dom.notificationsBtn.title = 'تفعيل الإشعارات';
-    dom.notificationsBtn.setAttribute('aria-label', 'تفعيل الإشعارات');
+    dom.notificationsBtn.title = 'Enable notifications';
+    dom.notificationsBtn.setAttribute('aria-label', 'Enable notifications');
   }
 }
 
 async function requestNotifications() {
   if (state.notificationPermission === 'unsupported') {
-    toast('متصفحك لا يدعم إشعارات سطح المكتب.', 'error');
+    toast('Your browser does not support desktop notifications.', 'error');
     return;
   }
   if (state.notificationPermission === 'granted') {
-    toast('الإشعارات مفعلة بالفعل.', 'info');
+    toast('Notifications are already enabled.', 'info');
     return;
   }
   if (state.notificationPermission === 'denied') {
-    toast('الإشعارات معطلة. فعّلها من إعدادات المتصفح.', 'error', 4500);
+    toast('Notifications are blocked. Enable them in your browser settings.', 'error', 4500);
     return;
   }
   try {
     const permission = await window.Notification.requestPermission();
     state.notificationPermission = permission;
     updateNotificationButton();
-    toast(permission === 'granted' ? 'تم تفعيل الإشعارات.' : 'لم يتم تفعيل الإشعارات.', permission === 'granted' ? 'success' : 'info');
+    toast(permission === 'granted' ? 'Notifications enabled.' : 'Notifications were not enabled.', permission === 'granted' ? 'success' : 'info');
   } catch {
-    toast('تعذر طلب إذن الإشعارات.', 'error');
+    toast('Could not request notification permission.', 'error');
   }
 }
 
@@ -729,10 +729,10 @@ function maybeNotify(message, conversation) {
   if (!document.hidden) return;
   if (isMuted(message.conversationId)) return;
   if (message.type === 'system') return;
-  const body = message.text || mediaPreviewFor(message)?.label || 'رسالة جديدة';
+  const body = message.text || mediaPreviewFor(message)?.label || 'New message';
   const title = conversation?.isGroup
-    ? `${message.sender?.displayName || 'عضو'} في ${conversation.title}`
-    : message.sender?.displayName || 'رسالة جديدة';
+    ? `${message.sender?.displayName || 'Member'} in ${conversation.title}`
+    : message.sender?.displayName || 'New message';
   try {
     const notification = new window.Notification(title, {
       body,
@@ -767,10 +767,10 @@ function sortConversations() {
 }
 
 const MEDIA_PREVIEWS = {
-  image: { icon: 'camera', label: 'صورة' },
-  audio: { icon: 'mic', label: 'رسالة صوتية' },
-  video: { icon: 'video', label: 'فيديو' },
-  file: { icon: 'file', label: 'ملف' }
+  image: { icon: 'camera', label: 'Photo' },
+  audio: { icon: 'mic', label: 'Voice message' },
+  video: { icon: 'video', label: 'Video' },
+  file: { icon: 'file', label: 'File' }
 };
 
 function mediaPreviewFor(message) {
@@ -781,7 +781,7 @@ function mediaPreviewFor(message) {
 function previewFromMessage(message) {
   const media = mediaPreviewFor(message);
   let text = message.text || '';
-  if (message.deleted) text = 'تم حذف رسالة';
+  if (message.deleted) text = 'Message deleted';
   else if (!text && media) text = media.label;
   return {
     id: message.id,
@@ -830,6 +830,7 @@ async function loadConversations({ quiet = false } = {}) {
         state.activeConversation.lastSeen = summary.lastSeen;
         state.activeConversation.memberCount = summary.memberCount;
         state.activeConversation.myRole = summary.myRole;
+        state.activeConversation.myRestricted = summary.myRestricted;
         state.activeConversation.otherUserId = summary.otherUserId;
         if (Array.isArray(state.activeConversation.members) && summary.otherUserId) {
           const other = state.activeConversation.members.find((member) => member.id === summary.otherUserId);
@@ -846,7 +847,7 @@ async function loadConversations({ quiet = false } = {}) {
     }
     renderConversations();
   } catch (error) {
-    if (!quiet) toast(error.message || 'تعذر تحميل المحادثات.', 'error');
+    if (!quiet) toast(error.message || 'Could not load conversations.', 'error');
   }
 }
 
@@ -891,29 +892,29 @@ function buildConversationItem(conversation) {
   let previewText = '';
   let previewIcon = null;
   if (typing) {
-    previewText = `${typing.displayName} يكتب...`;
+    previewText = `${typing.displayName} is typing...`;
     preview.classList.add('typing');
   } else if (conversation.lastMessage) {
     const last = conversation.lastMessage;
     const media = mediaPreviewFor(last);
     let text = last.text || '';
-    if (last.type === 'deleted') text = 'تم حذف رسالة';
+    if (last.type === 'deleted') text = 'Message deleted';
     else if (!text && media) text = media.label;
     if (media) previewIcon = media.icon;
     if (last.type === 'audio' && last.duration) {
-      text = `${text || media?.label || 'رسالة صوتية'} · ${formatDuration(last.duration)}`;
+      text = `${text || media?.label || 'Voice message'} · ${formatDuration(last.duration)}`;
     }
     if (last.type === 'system') {
       previewText = text;
     } else if (last.senderId === state.user?.id) {
-      previewText = `أنت: ${text}`;
+      previewText = `You: ${text}`;
     } else if (conversation.isGroup && last.senderName) {
       previewText = `${last.senderName}: ${text}`;
     } else {
       previewText = text;
     }
   } else {
-    previewText = 'لا توجد رسائل بعد';
+    previewText = 'No messages yet';
   }
   if (previewIcon) preview.append(svgIcon(previewIcon, 'preview-media-icon icon'));
   preview.append(el('span', 'convo-preview-text', previewText));
@@ -949,12 +950,12 @@ function renderConversations() {
     const empty = el('div', 'conversation-empty');
     empty.append(svgIcon('message'));
     if (query) {
-      empty.append(el('strong', '', 'لا توجد نتائج'));
-      empty.append(el('p', '', 'جرّب كلمة بحث أخرى أو ابدأ محادثة جديدة.'));
+      empty.append(el('strong', '', 'No results'));
+      empty.append(el('p', '', 'Try another search term or start a new chat.'));
     } else {
-      empty.append(el('strong', '', 'لا توجد محادثات بعد'));
-      empty.append(el('p', '', 'ابدأ محادثة فردية أو أنشئ مجموعة للتواصل مع فريقك.'));
-      const button = el('button', 'btn btn-primary', 'محادثة جديدة');
+      empty.append(el('strong', '', 'No conversations yet'));
+      empty.append(el('p', '', 'Start a direct chat or create a group to connect with your team.'));
+      const button = el('button', 'btn btn-primary', 'New chat');
       button.type = 'button';
       button.style.marginTop = '14px';
       button.append(svgIcon('plus'));
@@ -1022,7 +1023,7 @@ async function openConversation(conversationId, { focus = true } = {}) {
   } catch (error) {
     if (state.activeId !== conversationId) return;
     if (error.status === 403 || error.status === 404) {
-      toast(error.message || 'تعذر فتح المحادثة.', 'error');
+      toast(error.message || 'Could not open the conversation.', 'error');
       closeChat();
       return;
     }
@@ -1083,7 +1084,7 @@ async function loadMessages(conversationId, { beforeSeq = null, replace = false,
     }
     return data;
   } catch (error) {
-    if (!silent) toast(error.message || 'تعذر تحميل الرسائل.', 'error');
+    if (!silent) toast(error.message || 'Could not load messages.', 'error');
     if (error.status === 403 || error.status === 404) {
       if (state.activeId === conversationId) closeChat();
     }
@@ -1108,14 +1109,14 @@ function buildVoiceMessage(message) {
   const wrap = el('div', 'voice-message');
   const play = el('button', 'voice-play');
   play.type = 'button';
-  play.title = 'تشغيل';
-  play.setAttribute('aria-label', 'تشغيل الرسالة الصوتية');
+  play.title = 'Play';
+  play.setAttribute('aria-label', 'Play voice message');
   play.append(svgIcon('play'));
 
   const body = el('div', 'voice-body');
   const bar = el('div', 'voice-bar');
   bar.setAttribute('role', 'slider');
-  bar.setAttribute('aria-label', 'شريط تقدم الرسالة الصوتية');
+  bar.setAttribute('aria-label', 'Voice message progress bar');
   bar.tabIndex = 0;
   const wave = el('div', 'voice-wave');
   const bars = [];
@@ -1163,8 +1164,8 @@ function buildVoiceMessage(message) {
 
   const setPlaying = (playing) => {
     setIcon(play, playing ? 'pause' : 'play');
-    play.title = playing ? 'إيقاف مؤقت' : 'تشغيل';
-    play.setAttribute('aria-label', playing ? 'إيقاف مؤقت' : 'تشغيل الرسالة الصوتية');
+    play.title = playing ? 'Pause' : 'Play';
+    play.setAttribute('aria-label', playing ? 'Pause' : 'Play voice message');
   };
 
   const syncDuration = () => {
@@ -1190,7 +1191,7 @@ function buildVoiceMessage(message) {
     }
     const promise = audio.play();
     if (promise?.catch) {
-      promise.catch(() => toast('تعذر تشغيل الرسالة الصوتية.', 'error'));
+      promise.catch(() => toast('Could not play the voice message.', 'error'));
     }
   });
 
@@ -1234,9 +1235,9 @@ function appendAttachment(bubble, message) {
   if (message.type === 'image' || isImageType(attachment.mime)) {
     const image = el('img', 'message-image');
     image.src = attachment.url;
-    image.alt = attachment.name || 'صورة';
+    image.alt = attachment.name || 'Photo';
     image.loading = 'lazy';
-    image.addEventListener('click', () => openLightbox(attachment.url, attachment.name || 'صورة'));
+    image.addEventListener('click', () => openLightbox(attachment.url, attachment.name || 'Photo'));
     image.addEventListener('load', () => keepBottomForMedia(message.conversationId), { once: true });
     bubble.append(image);
     return;
@@ -1262,7 +1263,7 @@ function appendAttachment(bubble, message) {
   const icon = el('span', 'file-icon');
   icon.append(svgIcon('file'));
   const info = el('div', 'file-info');
-  info.append(el('span', 'file-name', attachment.name || 'ملف'));
+  info.append(el('span', 'file-name', attachment.name || 'File'));
   info.append(el('span', 'file-size', formatBytes(attachment.size)));
   link.append(icon, info);
   bubble.append(link);
@@ -1311,7 +1312,7 @@ function buildMessageRow(message, conversation, nextMessage, lastSenderId) {
   if (!message.deleted) appendAttachment(bubble, message);
 
   if (message.deleted) {
-    const deleted = el('div', 'message-text deleted-text', 'تم حذف هذه الرسالة');
+    const deleted = el('div', 'message-text deleted-text', 'This message was deleted');
     bubble.append(deleted);
   } else if (message.text) {
     const text = el('div', 'message-text');
@@ -1323,8 +1324,8 @@ function buildMessageRow(message, conversation, nextMessage, lastSenderId) {
   meta.append(el('span', 'message-time', formatTime(message.createdAt)));
   if (own) {
     if (message.failed) {
-      meta.append(el('span', 'message-status-error', 'فشل الإرسال'));
-      const retry = el('button', 'retry-btn', 'إعادة');
+      meta.append(el('span', 'message-status-error', 'Failed to send'));
+      const retry = el('button', 'retry-btn', 'Retry');
       retry.type = 'button';
       retry.addEventListener('click', (event) => {
         event.stopPropagation();
@@ -1340,7 +1341,7 @@ function buildMessageRow(message, conversation, nextMessage, lastSenderId) {
   const canOpenMenu = !message.deleted && !message.pending && !message.failed;
   if (canOpenMenu) {
     const actions = el('div', 'message-actions');
-    const menuButton = iconButton('more', 'خيارات الرسالة', 'message-menu-btn');
+    const menuButton = iconButton('more', 'Message options', 'message-menu-btn');
     menuButton.addEventListener('click', (event) => {
       event.stopPropagation();
       openMessageMenu(menuButton, message);
@@ -1360,7 +1361,7 @@ function buildMessageRow(message, conversation, nextMessage, lastSenderId) {
     for (const reaction of message.reactions) {
       const chip = el('button', `reaction-chip${reaction.me ? ' me' : ''}`);
       chip.type = 'button';
-      chip.title = reaction.me ? 'إزالة التفاعل' : 'تفاعل';
+      chip.title = reaction.me ? 'Remove reaction' : 'React';
       chip.append(document.createTextNode(reaction.emoji));
       if (reaction.count > 1) chip.append(el('b', '', String(reaction.count)));
       chip.addEventListener('click', () => toggleReaction(message, reaction.emoji));
@@ -1383,7 +1384,7 @@ function renderMessages(conversationId) {
   const fragment = document.createDocumentFragment();
 
   if (!list.length) {
-    fragment.append(el('div', 'system-message', 'لا توجد رسائل بعد. اكتب أول رسالة.'));
+    fragment.append(el('div', 'system-message', 'No messages yet. Write the first message.'));
   } else {
     let currentDay = '';
     let lastSenderId = null;
@@ -1614,7 +1615,7 @@ function handleDeleted(payload) {
     conversation.lastMessage = {
       ...conversation.lastMessage,
       type: 'deleted',
-      text: 'تم حذف رسالة'
+      text: 'Message deleted'
     };
     changed = true;
   }
@@ -1670,7 +1671,7 @@ function handleTyping(payload) {
 
   state.typing.set(conversationId, {
     userId: payload.userId,
-    displayName: payload.displayName || 'شخص'
+    displayName: payload.displayName || 'Someone'
   });
   state.typingTimers.set(
     key,
@@ -1797,11 +1798,11 @@ async function handleConversationRemoved(payload) {
   if (state.activeId === payload.conversationId) closeChat();
   await loadConversations({ quiet: true });
   if (payload.reason === 'banned') {
-    toast('تم حظرك من هذه المجموعة.', 'error');
+    toast('You were banned from this group.', 'error');
   } else if (payload.reason === 'removed') {
-    toast('تمت إزالتك من هذه المجموعة.', 'info');
+    toast('You were removed from this group.', 'info');
   } else {
-    toast('تمت إزالة المحادثة من قائمتك.', 'info');
+    toast('The conversation was removed from your list.', 'info');
   }
 }
 
@@ -1825,7 +1826,7 @@ function renderChatHeader() {
 
   const typing = state.typing.get(state.activeId);
   if (typing) {
-    dom.chatStatus.textContent = `${typing.displayName} يكتب...`;
+    dom.chatStatus.textContent = `${typing.displayName} is typing...`;
     dom.chatStatus.classList.add('typing');
   } else {
     dom.chatStatus.classList.remove('typing');
@@ -1834,19 +1835,19 @@ function renderChatHeader() {
       const onlineCount = (conversation.members || []).filter(
         (member) => member.online && member.id !== state.user?.id
       ).length;
-      dom.chatStatus.textContent = `${count} ${count === 1 ? 'عضو' : 'أعضاء'}${
-        onlineCount ? `، ${onlineCount} متصل` : ''
+      dom.chatStatus.textContent = `${count} ${count === 1 ? 'member' : 'members'}${
+        onlineCount ? `, ${onlineCount} online` : ''
       }`;
     } else {
       dom.chatStatus.textContent = conversation.online
-        ? 'متصل الآن'
+        ? 'Online now'
         : formatLastSeen(conversation.lastSeen);
     }
   }
 
   const muted = isMuted(conversation.id);
   setIcon(dom.chatNotificationsBtn, muted ? 'bell-off' : 'bell');
-  const muteLabel = muted ? 'إلغاء كتم المحادثة' : 'كتم المحادثة';
+  const muteLabel = muted ? 'Unmute conversation' : 'Mute conversation';
   dom.chatNotificationsBtn.title = muteLabel;
   dom.chatNotificationsBtn.setAttribute('aria-label', muteLabel);
   applyConversationPermissions();
@@ -1862,7 +1863,7 @@ function updateTypingIndicator() {
     dom.typingIndicator.hidden = true;
     return;
   }
-  dom.typingText.textContent = `${typing.displayName} يكتب...`;
+  dom.typingText.textContent = `${typing.displayName} is typing...`;
   dom.typingIndicator.hidden = false;
 }
 
@@ -1871,10 +1872,10 @@ function toggleMute() {
   if (!conversationId) return;
   if (state.muted.has(conversationId)) {
     state.muted.delete(conversationId);
-    toast('تم إلغاء كتم المحادثة.', 'info');
+    toast('Conversation unmuted.', 'info');
   } else {
     state.muted.add(conversationId);
-    toast('تم كتم إشعارات هذه المحادثة.', 'info');
+    toast('Notifications muted for this conversation.', 'info');
   }
   saveMuted();
   renderChatHeader();
@@ -1907,7 +1908,7 @@ function applyConversationPermissions() {
   dom.composer.classList.toggle('is-restricted', restricted);
   dom.composerNotice.hidden = !restricted;
   dom.composerNotice.textContent = restricted
-    ? 'تم كتمك في هذه المجموعة من قبل الإدارة. لا يمكنك إرسال الرسائل أو التفاعل حتى يُلغى الكتم.'
+    ? 'You are restricted in this group by an admin. You cannot send messages or react until the restriction is lifted.'
     : '';
   dom.messageInput.disabled = restricted;
   dom.attachBtn.disabled = restricted;
@@ -2013,7 +2014,7 @@ function updateAttachmentPreview() {
   const copy = el('div', 'attachment-copy');
   copy.append(el('span', 'attachment-name', file.name));
   copy.append(el('span', 'attachment-sub', formatBytes(file.size)));
-  const remove = iconButton('close', 'إزالة المرفق', 'attachment-remove');
+  const remove = iconButton('close', 'Remove attachment', 'attachment-remove');
   remove.addEventListener('click', clearPendingFile);
   dom.attachmentPreview.append(copy, remove);
   dom.attachmentPreview.hidden = false;
@@ -2025,7 +2026,7 @@ function onFilePicked(event) {
   event.target.accept = '';
   if (!file) return;
   if (file.size > MAX_UPLOAD_BYTES) {
-    toast(`حجم الملف كبير جدًا. الحد ${formatBytes(MAX_UPLOAD_BYTES)}.`, 'error');
+    toast(`File is too large. The limit is ${formatBytes(MAX_UPLOAD_BYTES)}.`, 'error');
     return;
   }
   setPendingFile(file);
@@ -2049,7 +2050,7 @@ function setRecordingUi(active) {
   dom.recordingBar.hidden = !active;
   dom.messageInput.hidden = active;
   dom.voiceBtn.classList.toggle('is-recording', active);
-  const label = active ? 'إيقاف وإرسال التسجيل' : 'تسجيل رسالة صوتية';
+  const label = active ? 'Stop and send recording' : 'Record a voice message';
   dom.voiceBtn.title = label;
   dom.voiceBtn.setAttribute('aria-label', label);
   if (!active) dom.recordingTime.textContent = '0:00';
@@ -2091,15 +2092,15 @@ async function finalizeRecording(recording) {
   const elapsed = Date.now() - recording.startedAt;
   const blob = new Blob(recording.chunks, { type: recording.mimeType });
   if (!blob.size) {
-    toast('لم يتم تسجيل أي صوت. حاول مجددًا.', 'error');
+    toast('No audio was recorded. Try again.', 'error');
     return;
   }
   if (elapsed < 800) {
-    toast('التسجيل قصير جدًا.', 'info');
+    toast('The recording is too short.', 'info');
     return;
   }
   if (recording.conversationId !== state.activeId) {
-    toast('تم إلغاء التسجيل لأنك غيّرت المحادثة.', 'info');
+    toast('Recording cancelled because you switched conversations.', 'info');
     return;
   }
 
@@ -2111,7 +2112,7 @@ async function finalizeRecording(recording) {
     lastModified: Date.now()
   });
   if (file.size > MAX_UPLOAD_BYTES) {
-    toast(`حجم التسجيل كبير جدًا. الحد ${formatBytes(MAX_UPLOAD_BYTES)}.`, 'error');
+    toast(`Recording is too large. The limit is ${formatBytes(MAX_UPLOAD_BYTES)}.`, 'error');
     return;
   }
   await sendMessage({ file, text: '', duration: elapsed });
@@ -2137,15 +2138,15 @@ function cancelVoiceRecording() {
 async function startVoiceRecording() {
   if (state.recording || state.recordingStarting || !state.activeId) return;
   if (isActiveConversationRestricted()) {
-    toast('لا يمكنك تسجيل رسالة لأنك مكتوم في هذه المجموعة.', 'error');
+    toast('You cannot record a message because you are restricted in this group.', 'error');
     return;
   }
   if (!window.isSecureContext) {
-    toast('تسجيل الصوت يحتاج اتصالًا آمنًا (HTTPS). افتح الموقع عبر HTTPS ثم حاول مجددًا.', 'error', 6500);
+    toast('Audio recording requires a secure connection (HTTPS). Open the site over HTTPS and try again.', 'error', 6500);
     return;
   }
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
-    toast('المتصفح لا يدعم تسجيل الصوت.', 'error', 5500);
+    toast('Your browser does not support audio recording.', 'error', 5500);
     return;
   }
 
@@ -2173,7 +2174,7 @@ async function startVoiceRecording() {
     });
     recorder.addEventListener('stop', () => finalizeRecording(recording), { once: true });
     recorder.addEventListener('error', () => {
-      toast('توقف التسجيل بسبب خطأ.', 'error');
+      toast('Recording stopped due to an error.', 'error');
       stopVoiceRecording({ cancel: true });
     });
 
@@ -2186,8 +2187,8 @@ async function startVoiceRecording() {
     const denied = error?.name === 'NotAllowedError' || error?.name === 'SecurityError';
     toast(
       denied
-        ? 'تم رفض إذن الميكروفون. اسمح بالوصول من إعدادات المتصفح ثم حاول مجددًا.'
-        : 'تعذر تشغيل الميكروفون. تحقق من الجهاز أو أرفق ملفًا صوتيًا.',
+        ? 'Microphone permission was denied. Allow access in your browser settings and try again.'
+        : 'Could not start the microphone. Check your device or attach an audio file.',
       'error',
       5500
     );
@@ -2250,7 +2251,7 @@ function createTempMessage({ conversationId, text, file, clientId, localUrl, dur
 async function sendMessage({ file: overrideFile, text: overrideText, duration = 0 } = {}) {
   if (!state.activeId) return;
   if (isActiveConversationRestricted()) {
-    toast('لا يمكنك إرسال الرسائل لأنك مكتوم في هذه المجموعة.', 'error');
+    toast('You cannot send messages because you are restricted in this group.', 'error');
     return;
   }
   const directFile = overrideFile !== undefined;
@@ -2314,7 +2315,7 @@ async function transmit(temp) {
   try {
     const data = await api.postForm(`/api/conversations/${conversationId}/messages`, form);
     const message = data?.message;
-    if (!message) throw new Error('لم يصل تأكيد إرسال الرسالة.');
+    if (!message) throw new Error('Message send confirmation was not received.');
     removeTemp(conversationId, temp.id);
     mergeMessage(conversationId, message);
 
@@ -2342,7 +2343,7 @@ async function transmit(temp) {
     temp.failed = true;
     temp._sending = false;
     if (state.activeId === conversationId) renderMessages(conversationId);
-    toast(error.message || 'تعذر إرسال الرسالة. حاول مجددًا.', 'error', 4200);
+    toast(error.message || 'Could not send the message. Try again.', 'error', 4200);
   } finally {
     temp._sending = false;
   }
@@ -2414,7 +2415,7 @@ function openMessageMenu(anchor, message) {
       const button = el('button', '', emoji);
       button.type = 'button';
       button.title = emoji;
-      button.setAttribute('aria-label', `تفاعل ${emoji}`);
+      button.setAttribute('aria-label', `React ${emoji}`);
       button.addEventListener('click', () => {
         closeContextMenu();
         toggleReaction(message, emoji);
@@ -2425,11 +2426,11 @@ function openMessageMenu(anchor, message) {
   }
 
   if (!message.deleted && message.text) {
-    fragment.append(makeContextItem('copy', 'نسخ النص', () => copyMessageText(message.text)));
+    fragment.append(makeContextItem('copy', 'Copy text', () => copyMessageText(message.text)));
   }
   if (message.canDelete) {
     fragment.append(
-      makeContextItem('trash', 'حذف الرسالة', () => deleteMessage(message), { danger: true })
+      makeContextItem('trash', 'Delete message', () => deleteMessage(message), { danger: true })
     );
   }
   if (!fragment.childNodes.length) return;
@@ -2462,7 +2463,7 @@ function openMessageMenu(anchor, message) {
 async function copyMessageText(text) {
   try {
     await navigator.clipboard.writeText(text);
-    toast('تم نسخ النص.', 'success');
+    toast('Text copied.', 'success');
   } catch {
     const area = el('textarea');
     area.value = text;
@@ -2472,9 +2473,9 @@ async function copyMessageText(text) {
     area.select();
     try {
       document.execCommand('copy');
-      toast('تم نسخ النص.', 'success');
+      toast('Text copied.', 'success');
     } catch {
-      toast('تعذر نسخ النص.', 'error');
+      toast('Could not copy the text.', 'error');
     }
     area.remove();
   }
@@ -2483,9 +2484,9 @@ async function copyMessageText(text) {
 async function deleteMessage(message) {
   if (!message?.id) return;
   const confirmed = await confirmAction({
-    title: 'حذف الرسالة',
-    message: 'سيتم حذف هذه الرسالة للجميع. هل تريد المتابعة؟',
-    confirmText: 'حذف',
+    title: 'Delete message',
+    message: 'This message will be deleted for everyone. Do you want to continue?',
+    confirmText: 'Delete',
     danger: true
   });
   if (!confirmed) return;
@@ -2502,14 +2503,14 @@ async function deleteMessage(message) {
       conversation.lastMessage = {
         ...conversation.lastMessage,
         type: 'deleted',
-        text: 'تم حذف رسالة'
+        text: 'Message deleted'
       };
     }
     if (state.activeId === message.conversationId) renderMessages(message.conversationId);
     renderConversations();
-    toast('تم حذف الرسالة.', 'success');
+    toast('Message deleted.', 'success');
   } catch (error) {
-    toast(error.message || 'تعذر حذف الرسالة.', 'error');
+    toast(error.message || 'Could not delete the message.', 'error');
   }
 }
 
@@ -2520,7 +2521,7 @@ async function toggleReaction(message, emoji) {
     message.reactions = Array.isArray(data?.reactions) ? data.reactions : [];
     if (state.activeId === message.conversationId) renderMessages(message.conversationId);
   } catch (error) {
-    toast(error.message || 'تعذر تحديث التفاعل.', 'error');
+    toast(error.message || 'Could not update the reaction.', 'error');
   }
 }
 
@@ -2565,7 +2566,7 @@ function openModal({ title = '', body, footer = [], className = '', onClose = nu
   const header = el('div', 'modal-header');
   const heading = el('h2', '', title);
   heading.id = titleId;
-  const closeButton = iconButton('close', 'إغلاق', 'icon-btn modal-close');
+  const closeButton = iconButton('close', 'Close', 'icon-btn modal-close');
   header.append(heading, closeButton);
 
   const bodyNode = el('div', 'modal-body');
@@ -2631,10 +2632,10 @@ function closeTopModal() {
 }
 
 function confirmAction({
-  title = 'تأكيد',
+  title = 'Confirm',
   message = '',
-  confirmText = 'تأكيد',
-  cancelText = 'إلغاء',
+  confirmText = 'Confirm',
+  cancelText = 'Cancel',
   danger = false
 } = {}) {
   return new Promise((resolve) => {
@@ -2697,7 +2698,7 @@ function openProfile() {
   const hero = el('div', 'profile-hero');
   const avatarWrap = el('div', 'profile-avatar-edit');
   const avatar = el('span', 'avatar avatar-xl');
-  const editButton = iconButton('camera', 'تغيير الصورة', 'avatar-edit-btn');
+  const editButton = iconButton('camera', 'Change photo', 'avatar-edit-btn');
   const avatarInput = el('input');
   avatarInput.type = 'file';
   avatarInput.accept = 'image/jpeg,image/png,image/webp,image/gif';
@@ -2721,44 +2722,44 @@ function openProfile() {
   const form = el('div', 'profile-form');
 
   const photoField = el('div', 'avatar-field');
-  photoField.append(el('span', 'color-label', 'الصورة الشخصية'));
+  photoField.append(el('span', 'color-label', 'Profile photo'));
   const photoActions = el('div', 'avatar-actions');
-  const chooseButton = el('button', 'btn btn-soft', 'اختيار صورة');
+  const chooseButton = el('button', 'btn btn-soft', 'Choose photo');
   chooseButton.type = 'button';
-  const removeButton = el('button', 'btn btn-ghost', 'إزالة الصورة');
+  const removeButton = el('button', 'btn btn-ghost', 'Remove photo');
   removeButton.type = 'button';
   photoActions.append(chooseButton, removeButton);
   photoField.append(
     photoActions,
-    el('small', 'avatar-hint', `JPG أو PNG أو WebP أو GIF، بحد أقصى ${formatBytes(MAX_AVATAR_BYTES)}.`)
+    el('small', 'avatar-hint', `JPG, PNG, WebP, or GIF, up to ${formatBytes(MAX_AVATAR_BYTES)}.`)
   );
 
   const nameLabel = el('label', 'field');
-  nameLabel.append(el('span', '', 'الاسم الظاهر'));
+  nameLabel.append(el('span', '', 'Display name'));
   const nameInput = el('input');
   nameInput.type = 'text';
   nameInput.maxLength = 60;
   nameInput.value = state.user.displayName || '';
-  nameInput.placeholder = 'اسمك الظاهر';
+  nameInput.placeholder = 'Your display name';
   nameLabel.append(nameInput);
 
   const aboutLabel = el('label', 'field');
-  aboutLabel.append(el('span', '', 'نبذة'));
+  aboutLabel.append(el('span', '', 'About'));
   const aboutInput = el('textarea');
   aboutInput.rows = 3;
   aboutInput.maxLength = 160;
   aboutInput.value = state.user.about || '';
-  aboutInput.placeholder = 'متاح';
+  aboutInput.placeholder = 'Available';
   aboutLabel.append(aboutInput);
 
   const colorField = el('div', 'color-field');
-  colorField.append(el('span', 'color-label', 'لون الصورة الرمزية'));
+  colorField.append(el('span', 'color-label', 'Avatar color'));
   const swatches = el('div', 'color-swatches');
   for (const color of AVATAR_COLORS) {
     const swatch = el('button', 'color-swatch');
     swatch.type = 'button';
     swatch.style.setProperty('--swatch', color);
-    swatch.setAttribute('aria-label', `اختيار اللون ${color}`);
+    swatch.setAttribute('aria-label', `Choose color ${color}`);
     if (color === selectedColor) swatch.classList.add('active');
     swatch.addEventListener('click', () => {
       selectedColor = color;
@@ -2783,11 +2784,11 @@ function openProfile() {
     avatarInput.value = '';
     if (!file) return;
     if (!/^image\/(jpeg|png|webp|gif)$/i.test(file.type)) {
-      toast('اختر صورة بصيغة JPG أو PNG أو WebP أو GIF.', 'error');
+      toast('Choose a JPG, PNG, WebP, or GIF image.', 'error');
       return;
     }
     if (file.size > MAX_AVATAR_BYTES) {
-      toast(`حجم الصورة كبير جدًا. الحد ${formatBytes(MAX_AVATAR_BYTES)}.`, 'error');
+      toast(`Image is too large. The limit is ${formatBytes(MAX_AVATAR_BYTES)}.`, 'error');
       return;
     }
     if (localPreview) URL.revokeObjectURL(localPreview);
@@ -2818,12 +2819,12 @@ function openProfile() {
   const body = el('div', 'profile-content');
   body.append(hero, form);
 
-  const cancel = el('button', 'btn btn-ghost', 'إلغاء');
+  const cancel = el('button', 'btn btn-ghost', 'Cancel');
   cancel.type = 'button';
-  const save = el('button', 'btn btn-primary', 'حفظ');
+  const save = el('button', 'btn btn-primary', 'Save');
   save.type = 'button';
   const modal = openModal({
-    title: 'ملفي الشخصي',
+    title: 'My profile',
     body,
     footer: [cancel, save],
     onClose: () => {
@@ -2835,12 +2836,12 @@ function openProfile() {
   save.addEventListener('click', async () => {
     const displayName = nameInput.value.trim();
     if (displayName.length < 2) {
-      toast('الاسم الظاهر يجب أن يكون حرفين على الأقل.', 'error');
+      toast('Display name must be at least 2 characters.', 'error');
       nameInput.focus();
       return;
     }
     save.disabled = true;
-    save.textContent = 'جارٍ الحفظ...';
+    save.textContent = 'Saving...';
     try {
       let user = state.user;
       const data = await api.patch('/api/auth/me', {
@@ -2876,16 +2877,16 @@ function openProfile() {
       await loadConversations({ quiet: true });
       await refreshActiveConversation();
       modal.close();
-      toast('تم تحديث الملف الشخصي.', 'success');
+      toast('Profile updated.', 'success');
     } catch (error) {
-      toast(error.message || 'تعذر حفظ الملف الشخصي.', 'error');
+      toast(error.message || 'Could not save the profile.', 'error');
       if (state.user) {
         paintMe();
         refreshOwnIdentity();
       }
     } finally {
       save.disabled = false;
-      save.textContent = 'حفظ';
+      save.textContent = 'Save';
     }
   });
 }
@@ -2919,22 +2920,22 @@ async function openNewChat() {
   const modalRef = { current: null };
 
   const tabs = el('div', 'modal-tabs');
-  const directTab = el('button', 'modal-tab active', 'محادثة فردية');
+  const directTab = el('button', 'modal-tab active', 'Direct chat');
   directTab.type = 'button';
-  const groupTab = el('button', 'modal-tab', 'مجموعة جديدة');
+  const groupTab = el('button', 'modal-tab', 'New group');
   groupTab.type = 'button';
   tabs.append(directTab, groupTab);
 
   const groupForm = el('div', 'group-form');
   groupForm.hidden = true;
   const nameField = el('label', 'field');
-  nameField.append(el('span', '', 'اسم المجموعة'));
+  nameField.append(el('span', '', 'Group name'));
   const nameInput = el('input');
   nameInput.type = 'text';
   nameInput.maxLength = 80;
-  nameInput.placeholder = 'مثال: فريق N2N';
+  nameInput.placeholder = 'Example: N2N Team';
   nameField.append(nameInput);
-  const selectedCopy = el('small', 'selected-copy', 'لم يتم اختيار أعضاء بعد');
+  const selectedCopy = el('small', 'selected-copy', 'No members selected yet');
   const chips = el('div', 'selected-chips');
   groupForm.append(nameField, selectedCopy, chips);
 
@@ -2942,7 +2943,7 @@ async function openNewChat() {
   searchBox.append(svgIcon('search'));
   const searchInput = el('input');
   searchInput.type = 'search';
-  searchInput.placeholder = 'ابحث عن شخص';
+  searchInput.placeholder = 'Search for a person';
   searchInput.autocomplete = 'off';
   searchBox.append(searchInput);
 
@@ -2950,15 +2951,15 @@ async function openNewChat() {
   const body = el('div', 'new-chat-content');
   body.append(tabs, groupForm, searchBox, list);
 
-  const cancel = el('button', 'btn btn-ghost', 'إلغاء');
+  const cancel = el('button', 'btn btn-ghost', 'Cancel');
   cancel.type = 'button';
-  const create = el('button', 'btn btn-primary', 'إنشاء المجموعة');
+  const create = el('button', 'btn btn-primary', 'Create group');
   create.type = 'button';
   create.disabled = true;
   create.hidden = true;
 
   const modal = openModal({
-    title: 'محادثة جديدة',
+    title: 'New chat',
     body,
     footer: [cancel, create],
     className: 'modal-wide',
@@ -2973,12 +2974,12 @@ async function openNewChat() {
     chips.replaceChildren();
     const chosen = [...selected.values()];
     selectedCopy.textContent = chosen.length
-      ? `تم اختيار ${chosen.length} ${chosen.length === 1 ? 'عضو' : 'أعضاء'}`
-      : 'لم يتم اختيار أعضاء بعد';
+      ? `Selected ${chosen.length} ${chosen.length === 1 ? 'member' : 'members'}`
+      : 'No members selected yet';
     for (const user of chosen) {
       const chip = el('span', 'selected-chip');
       chip.append(document.createTextNode(user.displayName || user.username));
-      const remove = iconButton('close', 'إزالة', 'chip-remove');
+      const remove = iconButton('close', 'Remove', 'chip-remove');
       remove.addEventListener('click', () => {
         selected.delete(user.id);
         renderChips();
@@ -2997,7 +2998,7 @@ async function openNewChat() {
   const renderList = () => {
     list.replaceChildren();
     if (loading) {
-      list.append(el('div', 'empty-list', 'جارٍ تحميل المستخدمين...'));
+      list.append(el('div', 'empty-list', 'Loading users...'));
       return;
     }
     const term = query.trim().toLowerCase();
@@ -3006,7 +3007,7 @@ async function openNewChat() {
       return `${user.displayName || ''} ${user.username || ''}`.toLowerCase().includes(term);
     });
     if (!filtered.length) {
-      list.append(el('div', 'empty-list', loaded ? 'لا يوجد مستخدمون مطابقون.' : 'تعذر تحميل المستخدمين.'));
+      list.append(el('div', 'empty-list', loaded ? 'No matching users.' : 'Could not load users.'));
       return;
     }
     for (const user of filtered) {
@@ -3042,7 +3043,7 @@ async function openNewChat() {
     groupTab.setAttribute('aria-selected', String(mode === 'group'));
     groupForm.hidden = mode !== 'group';
     create.hidden = mode !== 'group';
-    searchInput.placeholder = mode === 'group' ? 'ابحث لإضافة أعضاء' : 'ابحث عن شخص';
+    searchInput.placeholder = mode === 'group' ? 'Search to add members' : 'Search for a person';
     renderList();
     updateCreate();
   };
@@ -3059,7 +3060,7 @@ async function openNewChat() {
     const name = nameInput.value.trim();
     if (!name || !selected.size) return;
     create.disabled = true;
-    create.textContent = 'جارٍ الإنشاء...';
+    create.textContent = 'Creating...';
     try {
       const data = await api.post('/api/conversations/group', {
         name,
@@ -3069,9 +3070,9 @@ async function openNewChat() {
       await loadConversations({ quiet: true });
       if (data?.conversation?.id) await openConversation(data.conversation.id);
     } catch (error) {
-      toast(error.message || 'تعذر إنشاء المجموعة.', 'error');
+      toast(error.message || 'Could not create the group.', 'error');
       create.disabled = false;
-      create.textContent = 'إنشاء المجموعة';
+      create.textContent = 'Create group';
     }
   });
 
@@ -3088,7 +3089,7 @@ async function openNewChat() {
       users = Array.isArray(data?.users) ? data.users : [];
       state.usersCache = users;
     } catch (error) {
-      toast(error.message || 'تعذر تحميل المستخدمين.', 'error');
+      toast(error.message || 'Could not load users.', 'error');
     } finally {
       loading = false;
       loaded = true;
@@ -3106,7 +3107,7 @@ async function startDirectChat(user, modal, modalRef) {
     await loadConversations({ quiet: true });
     if (data?.conversation?.id) await openConversation(data.conversation.id);
   } catch (error) {
-    toast(error.message || 'تعذر بدء المحادثة.', 'error');
+    toast(error.message || 'Could not start the conversation.', 'error');
   }
 }
 
@@ -3115,9 +3116,9 @@ async function startDirectChat(user, modal, modalRef) {
    ========================================================================== */
 
 function roleLabel(role) {
-  if (role === 'owner') return 'المالك';
-  if (role === 'admin') return 'مشرف';
-  return 'عضو';
+  if (role === 'owner') return 'Owner';
+  if (role === 'admin') return 'Admin';
+  return 'Member';
 }
 
 function isGroupManager(conversation) {
@@ -3149,7 +3150,7 @@ function buildGroupAvatarEditor(conversation) {
     group: true,
     size: 'avatar-xl'
   });
-  const editButton = iconButton('camera', 'تغيير صورة المجموعة', 'avatar-edit-btn');
+  const editButton = iconButton('camera', 'Change group photo', 'avatar-edit-btn');
   const input = el('input');
   input.type = 'file';
   input.accept = 'image/jpeg,image/png,image/webp,image/gif';
@@ -3162,11 +3163,11 @@ function buildGroupAvatarEditor(conversation) {
     input.value = '';
     if (!file) return;
     if (!/^image\/(jpeg|png|webp|gif)$/i.test(file.type)) {
-      toast('اختر صورة بصيغة JPG أو PNG أو WebP أو GIF.', 'error');
+      toast('Choose a JPG, PNG, WebP, or GIF image.', 'error');
       return;
     }
     if (file.size > MAX_AVATAR_BYTES) {
-      toast(`حجم الصورة كبير جدًا. الحد ${formatBytes(MAX_AVATAR_BYTES)}.`, 'error');
+      toast(`Image is too large. The limit is ${formatBytes(MAX_AVATAR_BYTES)}.`, 'error');
       return;
     }
     editButton.disabled = true;
@@ -3178,10 +3179,10 @@ function buildGroupAvatarEditor(conversation) {
       await loadConversations({ quiet: true });
       renderChatHeader();
       closeChatInfoModals();
-      toast('تم تحديث صورة المجموعة.', 'success');
+      toast('Group photo updated.', 'success');
       await openChatInfo();
     } catch (error) {
-      toast(error.message || 'تعذر تحديث صورة المجموعة.', 'error');
+      toast(error.message || 'Could not update the group photo.', 'error');
       editButton.disabled = false;
     }
   });
@@ -3191,10 +3192,10 @@ function buildGroupAvatarEditor(conversation) {
 function openMemberActions(conversation, member) {
   if (!canManageGroupMember(conversation, member)) return;
   const body = el('div', 'member-actions');
-  const cancel = el('button', 'btn btn-ghost', 'إغلاق');
+  const cancel = el('button', 'btn btn-ghost', 'Close');
   cancel.type = 'button';
   const modal = openModal({
-    title: `إدارة ${member.displayName || member.username}`,
+    title: `Manage ${member.displayName || member.username}`,
     body,
     footer: [cancel],
     className: 'modal-sm'
@@ -3204,11 +3205,12 @@ function openMemberActions(conversation, member) {
   const run = async (action, successMessage) => {
     modal.close();
     try {
-      await action();
+      const result = await action();
+      if (result === false) return;
       await refreshGroupManagement(conversation.id);
       toast(successMessage, 'success');
     } catch (error) {
-      toast(error.message || 'تعذر تنفيذ الإجراء.', 'error');
+      toast(error.message || 'Could not perform the action.', 'error');
     }
   };
 
@@ -3216,39 +3218,39 @@ function openMemberActions(conversation, member) {
     const button = el('button', danger ? 'member-action danger' : 'member-action');
     button.type = 'button';
     button.append(svgIcon(icon), el('span', '', label));
-    button.addEventListener('click', () => run(action, success || 'تم تنفيذ الإجراء.'));
+    button.addEventListener('click', () => run(action, success || 'Action completed.'));
     body.append(button);
   };
 
   if (member.role === 'member') {
     addAction(
       'shield',
-      'تعيين مشرفًا للمجموعة',
+      'Make group admin',
       async () => {
         const data = await api.patch(`/api/conversations/${conversation.id}/members/${member.id}`, {
           role: 'admin'
         });
         if (data?.conversation) state.activeConversation = data.conversation;
       },
-      { success: 'تم تعيين العضو مشرفًا.' }
+      { success: 'Member is now an admin.' }
     );
   } else if (member.role === 'admin' && conversation.myRole === 'owner') {
     addAction(
       'user',
-      'إزالة صفة المشرف',
+      'Remove admin role',
       async () => {
         const data = await api.patch(`/api/conversations/${conversation.id}/members/${member.id}`, {
           role: 'member'
         });
         if (data?.conversation) state.activeConversation = data.conversation;
       },
-      { success: 'تمت إزالة صفة المشرف.' }
+      { success: 'Admin role removed.' }
     );
   }
 
   addAction(
     member.restricted ? 'bell' : 'bell-off',
-    member.restricted ? 'إلغاء كتم العضو' : 'كتم العضو',
+    member.restricted ? 'Unrestrict member' : 'Restrict member',
     async () => {
       const data = await api.post(
         `/api/conversations/${conversation.id}/members/${member.id}/restrict`,
@@ -3256,41 +3258,41 @@ function openMemberActions(conversation, member) {
       );
       if (data?.conversation) state.activeConversation = data.conversation;
     },
-    { success: member.restricted ? 'تم إلغاء كتم العضو.' : 'تم كتم العضو.' }
+    { success: member.restricted ? 'Member unrestricted.' : 'Member restricted.' }
   );
 
   addAction(
     'lock',
-    'حظر العضو من المجموعة',
+    'Ban member from group',
     async () => {
       const confirmed = await confirmAction({
-        title: 'حظر العضو',
-        message: `سيتم إخراج ${member.displayName || member.username} من المجموعة ومنعه من العودة حتى يرفع المالك أو المشرف الحظر. هل تريد المتابعة؟`,
-        confirmText: 'حظر',
+        title: 'Ban member',
+        message: `${member.displayName || member.username} will be removed from the group and blocked from returning until the owner or an admin lifts the ban. Do you want to continue?`,
+        confirmText: 'Ban',
         danger: true
       });
-      if (!confirmed) return;
+      if (!confirmed) return false;
       const data = await api.post(`/api/conversations/${conversation.id}/members/${member.id}/block`);
       if (data?.conversation) state.activeConversation = data.conversation;
     },
-    { danger: true, success: 'تم حظر العضو من المجموعة.' }
+    { danger: true, success: 'Member banned from the group.' }
   );
 
   addAction(
     'trash',
-    'إزالة العضو من المجموعة',
+    'Remove member from group',
     async () => {
       const confirmed = await confirmAction({
-        title: 'إزالة العضو',
-        message: `هل تريد إزالة ${member.displayName || member.username} من هذه المجموعة؟`,
-        confirmText: 'إزالة',
+        title: 'Remove member',
+        message: `Do you want to remove ${member.displayName || member.username} from this group?`,
+        confirmText: 'Remove',
         danger: true
       });
-      if (!confirmed) return;
+      if (!confirmed) return false;
       const data = await api.del(`/api/conversations/${conversation.id}/members/${member.id}`);
       if (data?.conversation) state.activeConversation = data.conversation;
     },
-    { danger: true, success: 'تمت إزالة العضو من المجموعة.' }
+    { danger: true, success: 'Member removed from the group.' }
   );
 }
 
@@ -3314,12 +3316,12 @@ function buildMemberRow(member, conversation = null) {
     badges.append(el('span', 'role-badge', roleLabel(member.role)));
   }
   if (member.restricted) {
-    badges.append(el('span', 'status-badge muted', 'مكتوم'));
+    badges.append(el('span', 'status-badge muted', 'Restricted'));
   }
   if (badges.children.length) copy.append(badges);
   row.append(copy);
   if (conversation && canManageGroupMember(conversation, member)) {
-    const action = iconButton('more', 'إدارة العضو', 'icon-btn member-action-btn');
+    const action = iconButton('more', 'Manage member', 'icon-btn member-action-btn');
     action.addEventListener('click', () => openMemberActions(conversation, member));
     row.append(action);
   }
@@ -3337,9 +3339,9 @@ function buildBannedRow(banned, conversation) {
   );
   const copy = el('div', 'member-copy');
   copy.append(el('strong', '', banned.displayName || banned.username));
-  copy.append(el('small', '', `@${banned.username} · محظور`));
+  copy.append(el('small', '', `@${banned.username} · Banned`));
   row.append(copy);
-  const unban = el('button', 'btn btn-ghost btn-xs', 'إلغاء الحظر');
+  const unban = el('button', 'btn btn-ghost btn-xs', 'Unban');
   unban.type = 'button';
   unban.addEventListener('click', async () => {
     unban.disabled = true;
@@ -3349,9 +3351,9 @@ function buildBannedRow(banned, conversation) {
       );
       if (data?.conversation) state.activeConversation = data.conversation;
       await refreshGroupManagement(conversation.id);
-      toast('تم رفع الحظر عن العضو.', 'success');
+      toast('Member unbanned.', 'success');
     } catch (error) {
-      toast(error.message || 'تعذر رفع الحظر.', 'error');
+      toast(error.message || 'Could not unban the member.', 'error');
       unban.disabled = false;
     }
   });
@@ -3361,7 +3363,7 @@ function buildBannedRow(banned, conversation) {
 
 function closeChatInfoModals() {
   for (const modal of [...state.modals]) {
-    if (modal.card.querySelector('.modal-header h2')?.textContent === 'معلومات المحادثة') {
+    if (modal.card.querySelector('.modal-header h2')?.textContent === 'Conversation info') {
       modal.close();
     }
   }
@@ -3375,7 +3377,7 @@ async function openChatInfo() {
   try {
     data = await api.get(`/api/conversations/${conversationId}`);
   } catch (error) {
-    toast(error.message || 'تعذر تحميل معلومات المحادثة.', 'error');
+    toast(error.message || 'Could not load conversation info.', 'error');
     return;
   }
   if (state.activeId !== conversationId) return;
@@ -3403,9 +3405,9 @@ async function openChatInfo() {
   hero.append(el('h3', '', conversation.title));
   if (conversation.isGroup) {
     const count = conversation.members?.length || 0;
-    hero.append(el('p', '', `${count} ${count === 1 ? 'عضو' : 'أعضاء'} · ${roleLabel(conversation.myRole)}`));
+    hero.append(el('p', '', `${count} ${count === 1 ? 'member' : 'members'} · ${roleLabel(conversation.myRole)}`));
   } else {
-    hero.append(el('p', '', conversation.online ? 'متصل الآن' : formatLastSeen(conversation.lastSeen)));
+    hero.append(el('p', '', conversation.online ? 'Online now' : formatLastSeen(conversation.lastSeen)));
   }
   body.append(hero);
 
@@ -3413,35 +3415,35 @@ async function openChatInfo() {
     const other = conversation.members?.find((member) => member.id !== state.user?.id);
     if (other) {
       const about = el('div', 'info-block');
-      about.append(el('span', 'info-label', 'نبذة'));
-      about.append(el('p', '', other.about || 'متاح'));
+      about.append(el('span', 'info-label', 'About'));
+      about.append(el('p', '', other.about || 'Available'));
       body.append(about);
       const username = el('div', 'info-block');
-      username.append(el('span', 'info-label', 'اسم المستخدم'));
+      username.append(el('span', 'info-label', 'Username'));
       username.append(el('p', 'ltr', `@${other.username}`));
       body.append(username);
     }
   } else {
     const toolbar = el('div', 'info-toolbar');
     if (isGroupManager(conversation)) {
-      const addButton = el('button', 'btn btn-soft', 'إضافة عضو');
+      const addButton = el('button', 'btn btn-soft', 'Add member');
       addButton.type = 'button';
       addButton.append(svgIcon('plus'));
       addButton.addEventListener('click', () => openAddMember(conversation));
-      const editButton = el('button', 'btn btn-ghost', 'تعديل الاسم');
+      const editButton = el('button', 'btn btn-ghost', 'Edit name');
       editButton.type = 'button';
       editButton.append(svgIcon('info'));
       editButton.addEventListener('click', () => openEditGroup(conversation));
       toolbar.append(addButton, editButton);
       if (conversation.avatarUrl) {
-        const removePhoto = el('button', 'btn btn-ghost', 'إزالة صورة المجموعة');
+        const removePhoto = el('button', 'btn btn-ghost', 'Remove group photo');
         removePhoto.type = 'button';
         removePhoto.append(svgIcon('trash'));
         removePhoto.addEventListener('click', async () => {
           const confirmed = await confirmAction({
-            title: 'إزالة صورة المجموعة',
-            message: 'هل تريد إزالة صورة هذه المجموعة؟',
-            confirmText: 'إزالة',
+            title: 'Remove group photo',
+            message: 'Do you want to remove this group photo?',
+            confirmText: 'Remove',
             danger: true
           });
           if (!confirmed) return;
@@ -3452,10 +3454,10 @@ async function openChatInfo() {
             await loadConversations({ quiet: true });
             renderChatHeader();
             closeChatInfoModals();
-            toast('تمت إزالة صورة المجموعة.', 'success');
+            toast('Group photo removed.', 'success');
             await openChatInfo();
           } catch (error) {
-            toast(error.message || 'تعذر إزالة صورة المجموعة.', 'error');
+            toast(error.message || 'Could not remove the group photo.', 'error');
             removePhoto.disabled = false;
           }
         });
@@ -3465,7 +3467,7 @@ async function openChatInfo() {
     if (toolbar.children.length) body.append(toolbar);
 
     const sectionTitle = el('div', 'section-title');
-    sectionTitle.append(el('h4', '', 'الأعضاء'));
+    sectionTitle.append(el('h4', '', 'Members'));
     sectionTitle.append(el('span', '', String(conversation.members?.length || 0)));
     body.append(sectionTitle);
 
@@ -3477,7 +3479,7 @@ async function openChatInfo() {
 
     if (isGroupManager(conversation) && conversation.bans?.length) {
       const bannedTitle = el('div', 'section-title');
-      bannedTitle.append(el('h4', '', 'المحظورون'));
+      bannedTitle.append(el('h4', '', 'Banned'));
       bannedTitle.append(el('span', '', String(conversation.bans.length)));
       body.append(bannedTitle);
       const bannedList = el('div', 'member-list banned-list');
@@ -3488,18 +3490,18 @@ async function openChatInfo() {
     }
   }
 
-  const close = el('button', 'btn btn-ghost', 'إغلاق');
+  const close = el('button', 'btn btn-ghost', 'Close');
   close.type = 'button';
   const footer = [close];
   if (conversation.isGroup) {
-    const leave = el('button', 'btn btn-danger', 'مغادرة المجموعة');
+    const leave = el('button', 'btn btn-danger', 'Leave group');
     leave.type = 'button';
     footer.push(leave);
     leave.addEventListener('click', async () => {
       const confirmed = await confirmAction({
-        title: 'مغادرة المجموعة',
-        message: 'هل تريد مغادرة هذه المجموعة؟ لن تصلك رسائلها بعد الآن.',
-        confirmText: 'مغادرة',
+        title: 'Leave group',
+        message: 'Do you want to leave this group? You will no longer receive its messages.',
+        confirmText: 'Leave',
         danger: true
       });
       if (!confirmed) return;
@@ -3508,13 +3510,13 @@ async function openChatInfo() {
         closeAllModals();
         closeChat();
         await loadConversations({ quiet: true });
-        toast('غادرت المجموعة.', 'success');
+        toast('You left the group.', 'success');
       } catch (error) {
-        toast(error.message || 'تعذر مغادرة المجموعة.', 'error');
+        toast(error.message || 'Could not leave the group.', 'error');
       }
     });
   }
-  const modal = openModal({ title: 'معلومات المحادثة', body, footer });
+  const modal = openModal({ title: 'Conversation info', body, footer });
   close.addEventListener('click', modal.close);
 }
 
@@ -3528,14 +3530,14 @@ async function openAddMember(conversation) {
   search.append(svgIcon('search'));
   const searchInput = el('input');
   searchInput.type = 'search';
-  searchInput.placeholder = 'ابحث عن شخص';
+  searchInput.placeholder = 'Search for a person';
   search.append(searchInput);
   const list = el('div', 'user-list');
   const body = el('div', 'add-member-content');
   body.append(search, list);
-  const cancel = el('button', 'btn btn-ghost', 'إلغاء');
+  const cancel = el('button', 'btn btn-ghost', 'Cancel');
   cancel.type = 'button';
-  const modal = openModal({ title: 'إضافة عضو', body, footer: [cancel] });
+  const modal = openModal({ title: 'Add member', body, footer: [cancel] });
   cancel.addEventListener('click', modal.close);
 
   const render = () => {
@@ -3547,7 +3549,7 @@ async function openAddMember(conversation) {
       return `${user.displayName || ''} ${user.username || ''}`.toLowerCase().includes(term);
     });
     if (!available.length) {
-      list.append(el('div', 'empty-list', term ? 'لا يوجد مستخدمون مطابقون.' : 'كل المستخدمين أعضاء بالفعل.'));
+      list.append(el('div', 'empty-list', term ? 'No matching users.' : 'All users are already members.'));
       return;
     }
     for (const user of available) {
@@ -3560,10 +3562,10 @@ async function openAddMember(conversation) {
           state.activeConversation = data.conversation;
           await loadConversations({ quiet: true });
           renderChatHeader();
-          toast('تمت إضافة العضو إلى المجموعة.', 'success');
+          toast('Member added to the group.', 'success');
           await openChatInfo();
         } catch (error) {
-          toast(error.message || 'تعذر إضافة العضو.', 'error');
+          toast(error.message || 'Could not add the member.', 'error');
         }
       }, svgIcon('plus', 'row-icon')));
     }
@@ -3573,7 +3575,7 @@ async function openAddMember(conversation) {
     query = searchInput.value;
     render();
   });
-  list.append(el('div', 'empty-list', 'جارٍ تحميل المستخدمين...'));
+  list.append(el('div', 'empty-list', 'Loading users...'));
 
   try {
     const data = await api.get('/api/users');
@@ -3581,15 +3583,15 @@ async function openAddMember(conversation) {
     render();
   } catch (error) {
     list.replaceChildren();
-    list.append(el('div', 'empty-list', 'تعذر تحميل المستخدمين.'));
-    toast(error.message || 'تعذر تحميل المستخدمين.', 'error');
+    list.append(el('div', 'empty-list', 'Could not load users.'));
+    toast(error.message || 'Could not load users.', 'error');
   }
 }
 
 function openEditGroup(conversation) {
   if (!isGroupManager(conversation)) return;
   const field = el('label', 'field');
-  field.append(el('span', '', 'اسم المجموعة'));
+  field.append(el('span', '', 'Group name'));
   const input = el('input');
   input.type = 'text';
   input.maxLength = 80;
@@ -3597,33 +3599,33 @@ function openEditGroup(conversation) {
   field.append(input);
   const body = el('div', 'edit-group-content');
   body.append(field);
-  const cancel = el('button', 'btn btn-ghost', 'إلغاء');
+  const cancel = el('button', 'btn btn-ghost', 'Cancel');
   cancel.type = 'button';
-  const save = el('button', 'btn btn-primary', 'حفظ');
+  const save = el('button', 'btn btn-primary', 'Save');
   save.type = 'button';
-  const modal = openModal({ title: 'تعديل المجموعة', body, footer: [cancel, save] });
+  const modal = openModal({ title: 'Edit group', body, footer: [cancel, save] });
   cancel.addEventListener('click', modal.close);
   save.addEventListener('click', async () => {
     const name = input.value.trim();
     if (name.length < 2) {
-      toast('اسم المجموعة قصير جدًا.', 'error');
+      toast('Group name is too short.', 'error');
       input.focus();
       return;
     }
     save.disabled = true;
-    save.textContent = 'جارٍ الحفظ...';
+    save.textContent = 'Saving...';
     try {
       const data = await api.patch(`/api/conversations/${conversation.id}`, { name });
       modal.close();
       state.activeConversation = data.conversation;
       await loadConversations({ quiet: true });
       renderChatHeader();
-      toast('تم تحديث اسم المجموعة.', 'success');
+      toast('Group name updated.', 'success');
       await openChatInfo();
     } catch (error) {
-      toast(error.message || 'تعذر تحديث المجموعة.', 'error');
+      toast(error.message || 'Could not update the group.', 'error');
       save.disabled = false;
-      save.textContent = 'حفظ';
+      save.textContent = 'Save';
     }
   });
 }
@@ -3685,7 +3687,7 @@ function bindEvents() {
       dom.authUsername.value = chip.dataset.demo || '';
       dom.authPassword.value = '12345678';
       dom.authUsername.focus();
-      toast(`تمت تعبئة بيانات ${chip.textContent.trim()}.`, 'info');
+      toast(`Filled in the credentials for ${chip.textContent.trim()}.`, 'info');
     });
   });
 

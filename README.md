@@ -134,9 +134,9 @@ After `npm run db:seed`:
 
 | Username | Display Name | Password |
 | --- | --- | --- |
-| `ahmad` | أحمد | `12345678` |
-| `sara` | سارة | `12345678` |
-| `omar` | عمر | `12345678` |
+| `ahmad` | Ahmad | `12345678` |
+| `sara` | Sara | `12345678` |
+| `omar` | Omar | `12345678` |
 
 There is also a demo group called **N2N Team** containing all three accounts.
 
